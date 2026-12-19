@@ -1,16 +1,32 @@
 # Effie Compatible
 
-[English](README.en.md)
+[English](README.en.md) | [介绍文章](介绍文章.md) | [Effie 功能对照](docs/effie-comparison.md) | [Effie 快捷键与私有标记参考](docs/effie-reference.md)
 
-在 Obsidian 中使用 Effie 的输入语法和可选快捷键。标准格式直接保存为 Obsidian Markdown；`++评论++` 保留源码并自渲染。纯本地运行。
+在 Obsidian 中使用 Effie 的输入语法和可选快捷键。标准格式直接保存为 Obsidian Markdown；`++评论++` 保留源码并自渲染。纯本地运行，无网络、账号或遥测。
+
+## 截图
+
+实时预览（`==标注==`、`++评论++`、note 提示框、代码块）：
+
+![实时预览](docs/screenshots/01-live-preview.png)
+
+阅读视图：
+
+![阅读视图](docs/screenshots/04-reading-view.png)
+
+设置页中的 Effie 快捷键预设（默认启用，可逐项或整体关闭）：
+
+![Effie 快捷键预设](docs/screenshots/06-settings-shortcuts.png)
+
+全部 8 张截图见 [docs/screenshots/](docs/screenshots/)：实时预览、编辑评论、斜杠菜单、阅读视图、输入转换设置、快捷键预设、帮助弹窗、英文示例。完整说明见 [介绍文章](介绍文章.md)。
 
 ## 安装与开始使用
 
-当前为本地内测构建，尚未发布到社区插件市场。
+当前版本 `0.0.1`，可从 [GitHub Releases 0.0.1](https://github.com/Henglie/Effie-Compatible/releases/tag/0.0.1) 下载，尚未发布到 Obsidian 社区插件市场。
 
-1. 从源码构建：`npm ci`，执行 `npm run stage`。
-2. 将生成的 `build/effie-compatible` 整个文件夹复制到笔记库的 `.obsidian/plugins/`。
-3. 在 Obsidian「设置 → 第三方插件」中启用 **Effie Compatible**。
+1. 在笔记库中新建 `.obsidian/plugins/effie-compatible/`。
+2. 从 Release 0.0.1 下载 `main.js`、`manifest.json`、`styles.css` 放入该目录（`LICENSE`、`NOTICE` 一并附上）；或者从源码构建：`npm ci`，执行 `npm run stage`，把生成的 `build/effie-compatible` 整个文件夹复制到 `.obsidian/plugins/`。
+3. 重启 Obsidian，在「设置 → 第三方插件」中启用 **Effie Compatible**。
 4. 新建笔记，输入 `::标注::`，结果保存为 `==标注==`。
 
 安装后不需要 Node.js，也不需要联网。开发环境与验证命令见 [CONTRIBUTING.md](CONTRIBUTING.md)；文件白名单和交付方式见 [发布说明](docs/release.md)。
@@ -20,7 +36,7 @@
 | Effie 输入 | 保存和显示方式 |
 |---|---|
 | `::标注::` | 闭合后转为 `==标注==` |
-| 行首 `%%` 加空格 | 生成可见的 `> [!note]` 提示框 |
+| 行首 `%%` 加空格 | 生成可见的 `> [!note] 注释` 提示框（英文界面为 `Note`） |
 | 行首两个反引号加空格 | 生成标准围栏代码块，光标进入代码区 |
 | `++评论++` | 保留符号；实时预览和阅读模式使用评论样式 |
 | 标题、粗体、斜体、删除线、列表、引用、行内代码 | 沿用 Obsidian 原生 Markdown |
@@ -38,20 +54,20 @@
 
 支持格式编辑、一至六级标题、列表、引用、代码、评论、注释、清除格式、表格、链接、库内图片、脚注、时间戳、折叠、侧栏、统计和打字机模式。`Tab`／`Shift+Tab` 列表缩进使用宿主原生行为。
 
-例如：`Ctrl+D` 删除线、`Ctrl+Shift+M` 标注、`Ctrl+Alt+M` 评论、`Ctrl+T` 表格、`Ctrl+K` 链接、`Ctrl+L` 清除选中格式。完整预设显示在插件设置中；macOS 上 `Ctrl` 对应 `Cmd`。所有命令也可直接使用命令面板或在 Obsidian「快捷键」中自行绑定。
+例如：`Ctrl+D` 删除线、`Ctrl+Shift+M` 标注、`Ctrl+Alt+M` 评论、`Ctrl+T` 表格、`Ctrl+K` 链接、`Ctrl+L` 清除选中格式。完整预设显示在插件设置中；macOS 上 `Ctrl` 对应 `Cmd`。所有命令也可直接使用命令面板或在 Obsidian「快捷键」中自行绑定。29 个预设键位与 Effie Windows 键位表的逐条对照见 [Effie 快捷键与私有标记参考](docs/effie-reference.md)。
 
 库内图片命令选择已有附件；新增图片沿用 Obsidian 粘贴或拖入文件的方式。统计按当前选区或整篇源码计算；打字机模式使输入行保持在编辑区中部。
 
 ## 兼容范围
 
-面向 Obsidian 1.5.0+ 的 CodeMirror 6 编辑器；实际宿主验证范围见 [开发说明](CONTRIBUTING.md)。旧式编辑器不在范围内。移动端可使用输入语法和命令，尚未进行真机验收；macOS／Linux 键盘行为尚未实机验证。
+面向 Obsidian 1.5.0+ 的 CodeMirror 6 编辑器；实际宿主验证范围见 [CONTRIBUTING.md](CONTRIBUTING.md)。旧式编辑器不在范围内。移动端可使用输入语法和命令，尚未进行真机验收；macOS／Linux 键盘行为尚未实机验证。
 
-插件提供写作编辑兼容，不读取 `.effie` 归档，也不解码其中的私有图片、表格或链接对象。思维导图、AI、Effie 专属文件导出和软件菜单不属于此插件。转换得到的原生 Markdown 可在停用插件后继续使用；评论停用后显示为原始 `++评论++`。
+插件提供写作编辑兼容，不读取 `.effie` 归档，也不解码其中的私有图片、表格或链接对象（`![img:…]`、`![lnk:…]`、`![tbl:…]`）。思维导图、AI、EffieSheet、Effie 专属文件导出和软件菜单不属于此插件；逐项比较见 [Effie 功能对照](docs/effie-comparison.md)。转换得到的原生 Markdown 可在停用插件后继续使用；评论停用后显示为原始 `++评论++`。
 
 ## 更新与许可
 
-本轮新增输入转换、评论渲染、斜杠菜单及可配置快捷键。历史见 [CHANGELOG.md](CHANGELOG.md)。
+`0.0.1` 于 2026-12-19 发布：输入转换、评论渲染、斜杠菜单、默认启用的可配置快捷键预设，以及介绍文章、对照与参考文档。历史见 [CHANGELOG.md](CHANGELOG.md)。
 
-Copyright 2026 Henglie。源码采用 [Apache-2.0](LICENSE)，第三方许可见 [NOTICE](NOTICE)。这是独立兼容插件。
+Copyright 2026 Henglie。源码采用 [Apache-2.0](LICENSE)，第三方许可见 [NOTICE](NOTICE)。这是独立兼容插件，与 Effie 官方无关联。
 
 语义依据：[Effie 标记语法](https://blog.effie.co/effie-标记语法快速入门/)、[Effie Windows 教程](https://blog.effie.co/effie-tutorial-win/)。

@@ -1,16 +1,32 @@
 # Effie Compatible
 
-[简体中文](README.md)
+[简体中文](README.md) | [Introduction (Chinese)](介绍文章.md) | [Feature comparison (Chinese)](docs/effie-comparison.md) | [Effie shortcuts & markers reference (Chinese)](docs/effie-reference.md)
 
-Effie input syntax and optional writing shortcuts for Obsidian. Standard formatting is saved as native Obsidian Markdown. `++comments++` keep their source markers and use custom rendering. Runs locally.
+Effie input syntax and optional writing shortcuts for Obsidian. Standard formatting is saved as native Obsidian Markdown. `++comments++` keep their source markers and use custom rendering. Runs locally, with no network, account or telemetry.
+
+## Screenshots
+
+Live Preview with `==highlight==`, `++comment++`, a note callout and a fenced code block:
+
+![Live Preview](docs/screenshots/01-live-preview.png)
+
+Reading view:
+
+![Reading view](docs/screenshots/04-reading-view.png)
+
+The Effie shortcut preset in settings (on by default, each binding or the whole preset can be turned off):
+
+![Effie shortcut preset](docs/screenshots/06-settings-shortcuts.png)
+
+All eight screenshots live in [docs/screenshots/](docs/screenshots/): Live Preview, editing a comment, slash menu, Reading view, conversion settings, shortcut preset, help dialog and an English sample note. See the [introduction (Chinese)](介绍文章.md) for a walkthrough.
 
 ## Install and try
 
-This is a local test build, not a published community plugin.
+Version `0.0.1` is available from [GitHub Releases 0.0.1](https://github.com/Henglie/Effie-Compatible/releases/tag/0.0.1). It is not published to the Obsidian community plugin directory.
 
-1. Build from source with `npm ci` and `npm run stage`.
-2. Copy the generated `build/effie-compatible` folder into your vault's `.obsidian/plugins/`.
-3. Enable **Effie Compatible** under Settings → Community plugins.
+1. Create `<vault>/.obsidian/plugins/effie-compatible/`.
+2. Download `main.js`, `manifest.json` and `styles.css` from Release 0.0.1 into that folder (`LICENSE` and `NOTICE` are included too). Or build from source with `npm ci` and `npm run stage`, then copy the generated `build/effie-compatible` folder into `.obsidian/plugins/`.
+3. Restart Obsidian and enable **Effie Compatible** under Settings → Community plugins.
 4. Type `::highlight::` in a new note. It is saved as `==highlight==`.
 
 Node.js is only needed for development. The installed plugin requires no network connection. See [CONTRIBUTING.md](CONTRIBUTING.md) for development and verification, and [release scope](docs/release.md) for distribution contents.
@@ -18,7 +34,7 @@ Node.js is only needed for development. The installed plugin requires no network
 ## Syntax
 
 - A completed `::highlight::` becomes `==highlight==`.
-- `%%` followed by a space at the start of a line inserts a visible native `> [!note]` callout.
+- `%%` followed by a space at the start of a line inserts a visible `> [!note] 注释` callout (`Note` in the English UI).
 - Two backticks followed by a space at the start of a line insert fenced code, with the cursor inside.
 - `++comment++` stays in the file. Live Preview and Reading view style the comment; editing reveals its markers. Same-line comments support nested Markdown such as bold.
 - Headings, emphasis, strikethrough, lists, blockquotes and inline code use native Markdown.
@@ -32,7 +48,7 @@ Paste conversion is off by default. Enable it separately, or select existing tex
 
 The **Effie shortcut preset is on by default**. Disable individual conflicting bindings, or turn the whole preset off, to get the previous keys back. Bindings only take priority inside the Markdown editor. The plugin does not rewrite Obsidian's hotkey configuration. Disabling a binding or unloading the plugin restores the host behavior.
 
-The preset covers formatting, headings 1–6, lists, quotes, code, comments, annotations, clearing selected formatting, tables, links, existing vault images, footnotes, timestamps, folding, sidebars, statistics and typewriter mode. Native Tab/Shift+Tab handle list indentation. The full binding list is shown in settings; Ctrl maps to Cmd on macOS. Every action also has an Obsidian command for manual hotkey assignment.
+The preset covers 29 editor and view actions: formatting, headings 1–6, lists, quotes, code, comments, annotations, clearing selected formatting, tables, links, existing vault images, footnotes, timestamps, redo, folding, sidebars, statistics and typewriter mode. Native Tab/Shift+Tab handle list indentation. The full binding list is shown in settings; Ctrl maps to Cmd on macOS. Every action also has an Obsidian command for manual hotkey assignment. See the [Effie shortcuts and private markers reference](docs/effie-reference.md) for every preset key and its mapping from Effie's Windows shortcut tables.
 
 Examples: Ctrl+D strikethrough; Ctrl+Shift+M highlight; Ctrl+Alt+M comment; Ctrl+T table; Ctrl+K link; Ctrl+L clear selected formatting. New image attachments use Obsidian's normal paste/drag behavior. Statistics count the selection or whole source document. Typewriter mode keeps the input line near the editor center.
 
@@ -40,12 +56,12 @@ Examples: Ctrl+D strikethrough; Ctrl+Shift+M highlight; Ctrl+Alt+M comment; Ctrl
 
 Targets the CodeMirror 6 editor in Obsidian 1.5.0+. See [development notes](CONTRIBUTING.md) for the actually tested host. The legacy editor is outside the scope. Mobile input and commands are intended to work but have not been tested on physical devices; macOS/Linux keyboard behavior has not been tested on those systems.
 
-This plugin does not unpack `.effie` archives, decode their private images/tables/links, or implement mind maps, AI, Effie-specific exports or application menus. Native Markdown remains usable without the plugin; comments then appear as literal `++comment++`.
+This plugin does not unpack `.effie` archives, decode their private objects (`![img:…]`, `![lnk:…]`, `![tbl:…]`), or implement mind maps, AI, EffieSheet, Effie-specific exports or application menus. See the [Effie feature comparison](docs/effie-comparison.md) for the itemized table. Native Markdown remains usable without the plugin; comments then appear as literal `++comment++`.
 
 ## Changes and license
 
-This iteration adds input conversion, comment rendering, the slash menu and configurable shortcuts. See [CHANGELOG.md](CHANGELOG.md).
+`0.0.1` was released on 2026-12-19: input conversion, comment rendering, slash menu, an on-by-default configurable shortcut preset, plus the introduction, comparison and reference documents. See [CHANGELOG.md](CHANGELOG.md).
 
-Copyright 2026 Henglie. Licensed under [Apache-2.0](LICENSE); third-party licenses are in [NOTICE](NOTICE). This is an independent compatibility plugin.
+Copyright 2026 Henglie. Licensed under [Apache-2.0](LICENSE); third-party licenses are in [NOTICE](NOTICE). This is an independent compatibility plugin and is not affiliated with Effie.
 
 References: [Effie syntax](https://blog.effie.co/effie-标记语法快速入门/), [Effie Windows tutorial](https://blog.effie.co/effie-tutorial-win/).

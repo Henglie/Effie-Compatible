@@ -1,0 +1,10 @@
+{
+  "id": "effie-compatible",
+  "name": "Effie Compatible",
+  "version": "0.0.1",
+  "minAppVersion": "1.5.0",
+  "description": "Use Effie writing syntax and optional, individually configurable shortcuts in Obsidian.",
+  "author": "Henglie",
+  "authorUrl": "https://github.com/Henglie",
+  "isDesktopOnly": false
+}

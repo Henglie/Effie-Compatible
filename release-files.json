@@ -1,0 +1,4 @@
+{
+  "plugin": ["main.js", "manifest.json", "styles.css", "LICENSE", "NOTICE"],
+  "source": ["src/", "tests/", "tools/", "package.json", "package-lock.json", "manifest.json", "tsconfig.json", "esbuild.config.mjs", "styles.css", "LICENSE", "NOTICE", "README.md", "README.en.md", "CHANGELOG.md", "CONTRIBUTING.md", "release-files.json", "docs/"]
+}

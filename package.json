@@ -1,0 +1,30 @@
+{
+  "name": "effie-compatible",
+  "version": "0.0.1",
+  "description": "Effie writing shortcuts and syntax for Obsidian",
+  "author": "Henglie",
+  "license": "Apache-2.0",
+  "repository": "https://github.com/Henglie/Effie-Compatible",
+  "type": "module",
+  "scripts": {
+    "dev": "node esbuild.config.mjs --watch",
+    "build": "tsc --noEmit && node esbuild.config.mjs",
+    "test": "tsx --test tests/*.test.ts",
+    "check": "npm run build && npm test",
+    "stage": "npm run build && node tools/stage.mjs"
+  },
+  "devDependencies": {
+    "@codemirror/commands": "^6.8.1",
+    "@codemirror/language": "^6.11.0",
+    "@codemirror/state": "^6.5.2",
+    "@codemirror/view": "^6.36.5",
+    "@types/node": "^22.15.0",
+    "esbuild": "^0.25.5",
+    "obsidian": "1.5.7",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  },
+  "dependencies": {
+    "@lezer/markdown": "^1.4.3"
+  }
+}

@@ -1,0 +1,29 @@
+.effie-comment {
+  color: var(--text-muted);
+  background-color: var(--background-secondary);
+  border-block-end: 1px dashed var(--text-faint);
+  border-radius: 3px;
+  padding-inline: 0.15em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.effie-help {
+  white-space: pre-wrap;
+  line-height: 1.7;
+  margin-block-end: 1em;
+}
+
+.effie-suggestion-key {
+  color: var(--text-muted);
+  font-size: var(--font-smallest);
+}
+
+.effie-typewriter .cm-content {
+  padding-block: 40vh 50vh;
+}
+
+.effie-shortcut-items {
+  padding-inline-start: var(--size-4-4);
+  border-inline-start: 2px solid var(--background-modifier-border);
+}

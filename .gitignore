@@ -1,0 +1,17 @@
+node_modules/
+main.js
+*.js.map
+dist/
+build/
+临时/
+快照*/
+PROGRESS.md
+agent.md
+AGENTS.md
+agent.md
+AGENTS.md
+启动OpenCode.ps1
+.DS_Store
+data.json
+
+Effie资料/

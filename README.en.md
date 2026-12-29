@@ -12,7 +12,7 @@ Effie input syntax and optional writing shortcuts for Obsidian. Standard formatt
 
 Open **Settings → Effie Compatible → Writing appearance**. Inline markers stay visible; horizontal rules, nested list bullets and clickable task checkboxes render normally. Toggling a task changes only its Markdown status character and is undoable. Images and tables still show source; Reading view is unchanged. Original pale markers and strikethrough colors have low contrast; use the host theme for higher readability. See the [appearance guide (Chinese)](docs/writing-appearance.md).
 
-**The current main branch includes the structural-rendering fix while keeping runtime version `0.0.2`. Published Release `0.0.2` assets have not been replaced; build main to use this fix.**
+These structural-rendering fixes are included in `0.0.3`. Upgrading preserves existing settings and earlier releases remain available.
 
 ![Visible inline Markdown with rendered rules, lists and task controls](docs/screenshots/12-mixed-markdown.png)
 
@@ -34,10 +34,10 @@ The Effie shortcut preset in settings (on by default, each binding or the whole 
 
 ## Install and try
 
-Version `0.0.2` is available from [GitHub Releases 0.0.2](https://github.com/Henglie/Effie-Compatible/releases/tag/0.0.2). It is not published to the Obsidian community plugin directory.
+Version `0.0.3` is available from [GitHub Releases 0.0.3](https://github.com/Henglie/Effie-Compatible/releases/tag/0.0.3). It is not published to the Obsidian community plugin directory.
 
 1. Create `<vault>/.obsidian/plugins/effie-compatible/`.
-2. Download `main.js`, `manifest.json` and `styles.css` from Release 0.0.2 into that folder (`LICENSE` and `NOTICE` are included too). Or build from source with `npm ci` and `npm run stage`, then copy the generated `build/effie-compatible` folder into `.obsidian/plugins/`.
+2. Download `main.js`, `manifest.json` and `styles.css` from Release 0.0.3 into that folder (`LICENSE` and `NOTICE` are included too). Or build from source with `npm ci` and `npm run stage`, then copy the generated `build/effie-compatible` folder into `.obsidian/plugins/`.
 3. Restart Obsidian and enable **Effie Compatible** under Settings → Community plugins.
 4. Type `::highlight::` in a new note. It is saved as `==highlight==`.
 
@@ -72,7 +72,7 @@ This plugin does not unpack `.effie` archives, decode their private objects (`![
 
 ## Changes and license
 
-`0.0.2` adds styled editing with visible Markdown, 10 Effie document palettes, dedicated formatting colors, automatic light/dark selection and a mode toggle command. The current main branch also fixes horizontal rules, list bullets and clickable tasks in visible-Markdown mode, including keyboard toggling and undo/redo. Published release assets are unchanged. See [CHANGELOG.md](CHANGELOG.md).
+`0.0.3` fixes horizontal rules, list bullets and clickable tasks in visible-Markdown mode, including keyboard toggling and undo/redo. Earlier releases remain available. See [CHANGELOG.md](CHANGELOG.md).
 
 Copyright 2026 Henglie. Licensed under [Apache-2.0](LICENSE); third-party licenses are in [NOTICE](NOTICE). This is an independent compatibility plugin and is not affiliated with Effie.
 

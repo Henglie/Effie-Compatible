@@ -251,7 +251,7 @@ try {
     return { preset: settings.shortcutPreset, disabled: settings.disabledShortcuts, language: settings.language };
   }), { preset: true, disabled: ['strike'], language: 'zh' });
   check('no plugin runtime errors', errors, []);
-  const metadata = await page.evaluate(() => ({ app: app.appVersion ?? 'see userAgent', userAgent: navigator.userAgent }));
+  const metadata = await page.evaluate(() => ({ app: app.appVersion ?? 'see userAgent', userAgent: navigator.userAgent, pluginVersion: app.plugins.plugins['effie-compatible'].manifest.version }));
   const sha = createHash('sha256').update(await readFile('main.js')).digest('hex');
   const stylesSha = createHash('sha256').update(await readFile('styles.css')).digest('hex');
   const report = { root, metadata, sha256: sha, stylesSha256: stylesSha, typingPerformance, results, errors };

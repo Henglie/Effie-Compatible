@@ -12,7 +12,7 @@
 
 入口：**设置 → Effie 兼容 → 写作外观**。行内符号保持可见；`---` 渲染为横线，普通及嵌套列表显示圆点，`- [ ]`／`- [x]` 变成可点击任务框，勾选只更新 Markdown 状态字符，可撤销。图片、表格等仍显示源码，阅读视图不受影响。详见 [使用说明、配色依据与限制](docs/writing-appearance.md)。
 
-**当前 main 分支包含结构渲染修复，运行版号仍为 `0.0.2`；已发布的 Release `0.0.2` 附件未覆盖。使用这项修复需从 main 构建。**
+结构渲染修复已包含在 `0.0.3`；升级保留既有设置，旧版 Release 保留。
 
 ![行内保留符号，分隔线、列表与任务框正常渲染](docs/screenshots/12-mixed-markdown.png)
 
@@ -34,10 +34,10 @@
 
 ## 安装与开始使用
 
-当前版本 `0.0.2`，可从 [GitHub Releases 0.0.2](https://github.com/Henglie/Effie-Compatible/releases/tag/0.0.2) 下载，尚未发布到 Obsidian 社区插件市场。
+当前版本 `0.0.3`，可从 [GitHub Releases 0.0.3](https://github.com/Henglie/Effie-Compatible/releases/tag/0.0.3) 下载，尚未发布到 Obsidian 社区插件市场。
 
 1. 在笔记库中新建 `.obsidian/plugins/effie-compatible/`。
-2. 从 Release 0.0.2 下载 `main.js`、`manifest.json`、`styles.css` 放入该目录（`LICENSE`、`NOTICE` 一并附上）；或者从源码构建：`npm ci`，执行 `npm run stage`，把生成的 `build/effie-compatible` 整个文件夹复制到 `.obsidian/plugins/`。
+2. 从 Release 0.0.3 下载 `main.js`、`manifest.json`、`styles.css` 放入该目录（`LICENSE`、`NOTICE` 一并附上）；或者从源码构建：`npm ci`，执行 `npm run stage`，把生成的 `build/effie-compatible` 整个文件夹复制到 `.obsidian/plugins/`。
 3. 重启 Obsidian，在「设置 → 第三方插件」中启用 **Effie Compatible**。
 4. 新建笔记，输入 `::标注::`，结果保存为 `==标注==`。
 
@@ -78,18 +78,7 @@
 
 ## 更新与许可
 
-`0.0.2` 更新：
-
-- 新增了保留符号编辑
-- 新增了十套文稿配色
-- 新增了格式独立着色
-- 新增了明暗自动跟随
-- 新增了符号切换命令
-- 修复了打字机行偏移
-- 修复了分栏留白异常
-- 完善了中英使用说明
-
-当前主分支修订：
+`0.0.3` 更新：
 
 - 修复了分隔线渲染
 - 修复了列表圆点显示

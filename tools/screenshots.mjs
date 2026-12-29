@@ -80,7 +80,22 @@ const NOTE_VISIBLE = `# 保留符号的样式编辑
 
 \`**代码中的符号保持原样**\`
 `;
-for (const [name, text] of [['写作语法演示.md', NOTE_MAIN], ['评论编辑演示.md', NOTE_COMMENT], ['快捷标记.md', NOTE_SLASH], ['Syntax demo.md', NOTE_EN], ['保留符号写作.md', NOTE_VISIBLE]]) {
+const NOTE_MIXED = `# 行内保留符号，结构正常显示
+
+**粗体保留星号**，_斜体保留下划线_，==标注有高亮==。
+
+---
+
+- 普通列表项目
+- 支持嵌套层级
+  - 子列表项目
+
+- [ ] 未完成任务
+- [x] 已完成任务
+
+++评论保留加号++，任务框可以直接点击。
+`;
+for (const [name, text] of [['写作语法演示.md', NOTE_MAIN], ['评论编辑演示.md', NOTE_COMMENT], ['快捷标记.md', NOTE_SLASH], ['Syntax demo.md', NOTE_EN], ['保留符号写作.md', NOTE_VISIBLE], ['混合编辑.md', NOTE_MIXED]]) {
   await writeFile(path.join(vault, name), text);
 }
 await writeFile(path.join(profile, 'obsidian.json'), JSON.stringify({ vaults: { effiedemo: { path: vault, ts: Date.now(), open: true } } }));
@@ -356,6 +371,25 @@ try {
   await page.evaluate(() => app.setting.close());
   await sleep(350);
   await saveShot('10-visible-markdown-dark.png', await page.screenshot());
+
+  await openNote('混合编辑.md');
+  await page.evaluate(async () => {
+    const plugin = app.plugins.plugins['effie-compatible'];
+    plugin.settings.colorTheme = 'ayu-dark';
+    await plugin.saveSettings();
+    const editor = app.workspace.activeLeaf.view.editor;
+    editor.setCursor(editor.offsetToPos(editor.getValue().length));
+    editor.focus();
+  });
+  await sleep(300);
+  check('mixed Markdown screenshot shows rules, nested bullets and clickable tasks', await page.evaluate(() => {
+    const content = app.workspace.activeLeaf.view.editor.cm.contentDOM;
+    return [content.querySelectorAll('hr.effie-rule').length, content.querySelectorAll('.effie-list-bullet').length, content.querySelectorAll('input.effie-task-checkbox').length];
+  }), [1, 3, 2]);
+  check('mixed Markdown screenshot preserves the original source', await page.evaluate(() => app.workspace.activeLeaf.view.editor.getValue()), NOTE_MIXED);
+  await saveShot('12-mixed-markdown.png', await page.screenshot());
+  await page.locator('.workspace-leaf.mod-active input.effie-task-checkbox').first().click();
+  check('mixed screenshot task can actually update Markdown', await page.evaluate(() => app.workspace.activeLeaf.view.editor.getValue().includes('- [x] 未完成任务')), true);
 
   check('no page errors during capture', errors, []);
   const metadata = await page.evaluate(() => ({ userAgent: navigator.userAgent, language: app.plugins.plugins['effie-compatible'].settings.language }));

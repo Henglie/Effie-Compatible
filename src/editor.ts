@@ -52,7 +52,7 @@ export function editorDecorations(getSettings: () => Settings, getOptions: () =>
     update(update: ViewUpdate): void {
       if (update.docChanged || update.selectionSet || update.viewportChanged) this.build();
       this.syncMode();
-      if (update.docChanged || update.selectionSet) this.measureTypewriter(true);
+      if (update.selectionSet || (update.docChanged && update.transactions.some(tr => !tr.isUserEvent('input.effie-task')))) this.measureTypewriter(true);
     }
     private syncMode(): void {
       if (!getSettings().visibleSyntax || !this.view.state.field(editorLivePreviewField, false) || this.modeFrame !== null) return;

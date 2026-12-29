@@ -27,11 +27,13 @@ node tools/host-test.mjs "<Obsidian executable>" "<Playwright module path>" "<ex
 
 脚本输出测试库位置、构建哈希、检查结果和宿主 user-agent，并将报告及截图保存在独立临时目录。它不使用日常笔记库。`tools/writing-test.mjs` 由此脚本调用，覆盖符号与实际几何位置、10 套编辑区颜色、阅读颜色、明暗跟随、分栏、原模式恢复、打字机输入／导航／窗格调整、撤销历史及卸载重载。失败时额外保存 `failure.json` 和 `failure.png`。测试里的组合输入事件覆盖 composition-end 路径，不替代真实输入法人工验收。
 
+`tools/block-test.mjs` 随宿主检查运行，验证混合编辑的横线、嵌套圆点、任务鼠标／键盘切换、位置映射、撤销重做、保护区域、开关／卸载清理和打字机滚动稳定。任务位置通过当前文档解析，不保存会过期的绝对坐标；所有控件替换范围均不跨行。
+
 本轮实际运行环境：Windows 11、Obsidian 桌面版 1.13.7。最低版本按 1.5.7 类型定义约束，1.5.0 运行、其他桌面系统和移动端仍须分别实机验收，不把 API 类型检查计作平台运行通过。
 
 ## 文档截图
 
-`tools/screenshots.mjs` 使用与宿主检查相同的方式启动隔离环境：只创建自己的临时库（`Effie 兼容演示`）、独立 Obsidian profile 和进程，加载当前构建，在中文与英文界面下截取 11 张中性示例截图并写入 `docs/screenshots/`。第 4 个参数可指定输出目录；证据（`report.json`，含每张图的尺寸、字节与 SHA-256）留在本次临时目录：
+`tools/screenshots.mjs` 使用与宿主检查相同的方式启动隔离环境：只创建自己的临时库（`Effie 兼容演示`）、独立 Obsidian profile 和进程，加载当前构建，在中文与英文界面下截取 12 张中性示例截图并写入 `docs/screenshots/`。第 4 个参数可指定输出目录；证据（`report.json`，含每张图的尺寸、字节与 SHA-256）留在本次临时目录：
 
 ```sh
 node tools/screenshots.mjs "<Obsidian executable>" "<Playwright module path>" "<existing temp parent>" "docs/screenshots"

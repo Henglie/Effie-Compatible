@@ -10,11 +10,11 @@ Effie input syntax and optional writing shortcuts for Obsidian. Standard formatt
 - **Effie document palettes** provide 10 palettes verified against Effie Windows 7.6.1, with dedicated colors for bold, italic, strikethrough, highlights, comments and markers. Choose a fixed palette, follow host brightness, or keep the host theme. Only document panes are colored.
 - **Typewriter mode** centers typing and cursor navigation, with padding based on pane height. All three options are independent.
 
-Open **Settings → Effie Compatible → Writing appearance**. Visible Markdown uses styled Source mode rather than Live Preview widgets for images and tables; Reading view is unchanged. Original pale markers and strikethrough colors have low contrast; select the host theme for higher readability. See the [appearance guide and palette provenance (Chinese)](docs/writing-appearance.md).
+Open **Settings → Effie Compatible → Writing appearance**. Inline markers stay visible; horizontal rules, nested list bullets and clickable task checkboxes render normally. Toggling a task changes only its Markdown status character and is undoable. Images and tables still show source; Reading view is unchanged. Original pale markers and strikethrough colors have low contrast; use the host theme for higher readability. See the [appearance guide (Chinese)](docs/writing-appearance.md).
 
-These appearance features are included in `0.0.2`. Upgrading preserves existing settings; the new visible-Markdown switch is off by default.
+**The current main branch includes the structural-rendering fix while keeping runtime version `0.0.2`. Published Release `0.0.2` assets have not been replaced; build main to use this fix.**
 
-![Styled editing with visible Markdown and the Effie Light palette](docs/screenshots/09-visible-markdown-light.png)
+![Visible inline Markdown with rendered rules, lists and task controls](docs/screenshots/12-mixed-markdown.png)
 
 ## Screenshots
 
@@ -72,7 +72,7 @@ This plugin does not unpack `.effie` archives, decode their private objects (`![
 
 ## Changes and license
 
-`0.0.2` adds styled editing with visible Markdown, 10 Effie document palettes, dedicated formatting colors, automatic light/dark selection and a mode toggle command. Fixes typewriter centering and split-pane padding; updates Chinese and English guidance. See [CHANGELOG.md](CHANGELOG.md).
+`0.0.2` adds styled editing with visible Markdown, 10 Effie document palettes, dedicated formatting colors, automatic light/dark selection and a mode toggle command. The current main branch also fixes horizontal rules, list bullets and clickable tasks in visible-Markdown mode, including keyboard toggling and undo/redo. Published release assets are unchanged. See [CHANGELOG.md](CHANGELOG.md).
 
 Copyright 2026 Henglie. Licensed under [Apache-2.0](LICENSE); third-party licenses are in [NOTICE](NOTICE). This is an independent compatibility plugin and is not affiliated with Effie.
 

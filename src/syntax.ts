@@ -13,7 +13,7 @@ export const DEFAULT_CONVERSION: ConversionOptions = {
   highlights: true, annotations: true, codeBlocks: true, noteTitle: '注释'
 };
 
-const markdown = parser.configure(GFM);
+export const markdown = parser.configure(GFM);
 const excluded = /^(?:FencedCode|CodeBlock|InlineCode|Link|Image|Autolink|URL|HTMLBlock|HTMLTag)$/;
 
 export function escaped(text: string, pos: number): boolean {
@@ -36,9 +36,9 @@ export function linesOf(text: string): (Span & { text: string })[] {
 }
 
 /** CommonMark/GFM parsing plus Obsidian's frontmatter, comments, math and wikilinks. */
-export function protectedSpans(text: string, effieBlocks = false, effieAnnotations = effieBlocks): Span[] {
+export function protectedSpans(text: string, effieBlocks = false, effieAnnotations = effieBlocks, parsed = markdown.parse(text)): Span[] {
   const spans: Span[] = [];
-  markdown.parse(text).iterate({ enter(node) {
+  parsed.iterate({ enter(node) {
     if (excluded.test(node.name)) {
       // Two-backtick Effie prefixes can look like a multi-line inline code span.
       if (effieBlocks && node.name === 'InlineCode' && /(?:^|\n)[ \t]*`` /.test(text.slice(Math.max(0, node.from - 4), node.from + 3))) return;

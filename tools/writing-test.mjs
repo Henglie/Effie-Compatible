@@ -248,7 +248,7 @@ export async function benchmarkWriting({ page, reset }) {
     const s = app.plugins.plugins['effie-compatible'].settings;
     return { visibleSyntax: s.visibleSyntax, colorTheme: s.colorTheme, typewriter: s.typewriter };
   });
-  const document = Array.from({ length: 400 }, (_, i) => `Line ${i + 1} **bold** _italic_ ~~strike~~ ==mark== ++comment++`).join('\n');
+  const document = Array.from({ length: 400 }, (_, i) => `${i % 7 === 0 ? '- [ ] ' : i % 5 === 0 ? '- ' : ''}Line ${i + 1} **bold** _italic_ ~~strike~~ ==mark== ++comment++`).join('\n');
   const input = 'writing benchmark 0123456789';
   const results = [];
   try {

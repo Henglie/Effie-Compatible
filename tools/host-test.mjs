@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { benchmarkWriting, verifyWriting } from './writing-test.mjs';
+import { verifyBlocks } from './block-test.mjs';
 
 const [executable, playwrightPath, tempParent] = process.argv.slice(2);
 if (!executable || !playwrightPath || !tempParent) throw new Error('Usage: node tools/host-test.mjs <Obsidian executable> <Playwright module> <existing temp parent>');
@@ -212,6 +213,7 @@ try {
     await plugin.saveSettings();
   });
   await verifyWriting({ page, reset, check, root });
+  await verifyBlocks({ page, reset, check, root });
   const typingPerformance = await benchmarkWriting({ page, reset });
   await reset('++live++\n\nend');
   check('Live Preview comment decoration', await page.locator('.cm-editor .effie-comment').textContent(), 'live');

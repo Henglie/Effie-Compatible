@@ -9,6 +9,7 @@ import { applyEdits, conversionEdits, type ConversionOptions } from './syntax';
 import { renderComments } from './render';
 import { SlashSuggest } from './suggest';
 import { WritingAppearance } from './appearance';
+import { mixedBlockExtension } from './block-editor';
 
 export default class EffiePlugin extends Plugin {
   settings!: Settings;
@@ -55,6 +56,7 @@ export default class EffiePlugin extends Plugin {
     this.extensions.length = 0;
     this.extensions.push(inputConversion(() => this.settings, () => this.options()));
     this.extensions.push(editorDecorations(() => this.settings, () => this.options(), () => { void this.appearance.sync(); }));
+    this.extensions.push(mixedBlockExtension(() => this.settings, () => ({ complete: this.t('completeTask'), incomplete: this.t('incompleteTask') })));
     if (this.settings.shortcutPreset) {
       this.extensions.push(shortcutExtension(ACTIONS.filter(a => a.key && !this.settings.disabledShortcuts.includes(a.id)).map(action => ({
         key: action.key!,

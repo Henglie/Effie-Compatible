@@ -35,6 +35,6 @@
 
 ## 正式发布
 
-社区目录条目已创建为草稿（id 17041）；`0.0.3` 自动审核未通过，`0.0.4` 已重新送审，尚未上架。源码归档使用 `source` 白名单，已包含 `介绍文章.md` 与 `docs/`（含 `docs/screenshots/`、`docs/effie-comparison.md`、`docs/effie-reference.md`）；每个源码目录只包含公开工程材料，构建在无内部文件的独立树中验证。
+社区目录条目（id 17041）已上架：`0.0.3` 自动审核未通过，`0.0.4` 修正后审核通过并已 Publish，公开页为 <https://community.obsidian.md/plugins/effie-compatible>。源码归档使用 `source` 白名单，已包含 `介绍文章.md` 与 `docs/`（含 `docs/screenshots/`、`docs/effie-comparison.md`、`docs/effie-reference.md`）；每个源码目录只包含公开工程材料，构建在无内部文件的独立树中验证。
 
 后续版本发布仍需独立解包、宿主加载、产物哈希冻结与发布授权。构建成功或本地暂存成功不等同于发布就绪。

@@ -34,7 +34,7 @@ The Effie shortcut preset in settings (on by default, each binding or the whole 
 
 ## Install and try
 
-Version `0.0.4` is available from [GitHub Releases 0.0.4](https://github.com/Henglie/Effie-Compatible/releases/tag/0.0.4). Submission to the Obsidian community plugin directory is in progress.
+Version `0.0.4` is available from [GitHub Releases 0.0.4](https://github.com/Henglie/Effie-Compatible/releases/tag/0.0.4). It is also listed in the Obsidian community plugin directory (search **Effie Compatible** in Settings → Community plugins → Browse).
 
 1. Create `<vault>/.obsidian/plugins/effie-compatible/`.
 2. Download `main.js`, `manifest.json` and `styles.css` from Release 0.0.4 into that folder (`LICENSE` and `NOTICE` are included too). Or build from source with `npm ci` and `npm run stage`, then copy the generated `build/effie-compatible` folder into `.obsidian/plugins/`.

@@ -34,7 +34,7 @@
 
 ## 安装与开始使用
 
-当前版本 `0.0.4`，可从 [GitHub Releases 0.0.4](https://github.com/Henglie/Effie-Compatible/releases/tag/0.0.4) 下载；已提交 Obsidian 社区插件市场，审核中。
+当前版本 `0.0.4`，可从 [GitHub Releases 0.0.4](https://github.com/Henglie/Effie-Compatible/releases/tag/0.0.4) 下载；也已上架 Obsidian 社区插件市场（在「设置 → 第三方插件 → 浏览」搜索 **Effie Compatible**）。
 
 1. 在笔记库中新建 `.obsidian/plugins/effie-compatible/`。
 2. 从 Release 0.0.4 下载 `main.js`、`manifest.json`、`styles.css` 放入该目录（`LICENSE`、`NOTICE` 一并附上）；或者从源码构建：`npm ci`，执行 `npm run stage`，把生成的 `build/effie-compatible` 整个文件夹复制到 `.obsidian/plugins/`。

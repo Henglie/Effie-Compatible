@@ -8,7 +8,7 @@ GitHub Release 与 Obsidian 社区目录是两件事。Release 可供手动安�
 
 本插件的仓库是 <https://github.com/Henglie/Effie-Compatible>。
 
-- 仓库根目录提供 `README.md`、`LICENSE`、`manifest.json`，公开源代码可供审阅。
+- 仓库根目录提供 `README.md`（英文，中文版为 `README.zh-CN.md`）、`LICENSE`、`manifest.json`，公开源代码可供审阅。
 - 默认分支根目录的 `manifest.json` 应与实际发行一致；插件 ID 为 `effie-compatible`，提交入口会校验唯一性。
 - 版本必须采用 `x.y.z`，GitHub tag 与 manifest 的版本逐字相同，例如 `0.0.3`，不能额外加 `v` 前缀。
 - Release 必须把 `main.js`、`manifest.json` 作为独立附件；使用样式时附上 `styles.css`，不能只上传 ZIP。本项目还提供 `LICENSE`、`NOTICE`。

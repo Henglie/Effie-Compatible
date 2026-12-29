@@ -2,6 +2,10 @@
 
 文件选择的权威来源是根目录 `release-files.json`，不递归打包工作区。
 
+## 0.0.4 发布（2026-12-29）
+
+`0.0.4` 为社区目录自动审核反馈的修正版：`manifest.json` 描述去掉 "Obsidian" 字样，设置页标题改用宿主 `Setting.setHeading()`；`README.md` 改为英文，中文说明移至 `README.zh-CN.md`。运行逻辑与 `0.0.3` 相同。GitHub Release 与 tag 均为 `0.0.4`；附件继续按 plugin 白名单上传，旧版 tag／附件保留。
+
 ## 0.0.3 发布（2026-12-29）
 
 `0.0.3` 发布保留符号模式下的分隔线、列表圆点和可点击任务框修复，包含鼠标／键盘操作和撤销重做。GitHub Release 与 tag 均为 `0.0.3`；附件继续按 plugin 白名单上传，旧版 tag／附件保留。`versions.json` 记录插件版本与最低宿主版本的映射，随公开源码维护。
@@ -31,6 +35,6 @@
 
 ## 正式发布
 
-社区插件市场条目尚未建立。源码归档使用 `source` 白名单，已包含 `介绍文章.md` 与 `docs/`（含 `docs/screenshots/`、`docs/effie-comparison.md`、`docs/effie-reference.md`）；每个源码目录只包含公开工程材料，构建在无内部文件的独立树中验证。
+社区目录条目已创建为草稿（id 17041）；`0.0.3` 自动审核未通过，`0.0.4` 已重新送审，尚未上架。源码归档使用 `source` 白名单，已包含 `介绍文章.md` 与 `docs/`（含 `docs/screenshots/`、`docs/effie-comparison.md`、`docs/effie-reference.md`）；每个源码目录只包含公开工程材料，构建在无内部文件的独立树中验证。
 
 后续版本发布仍需独立解包、宿主加载、产物哈希冻结与发布授权。构建成功或本地暂存成功不等同于发布就绪。

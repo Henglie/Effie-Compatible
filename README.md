@@ -1,93 +1,79 @@
 # Effie Compatible
 
-[English](README.en.md) | [介绍文章](介绍文章.md) | [Effie 功能对照](docs/effie-comparison.md) | [Effie 快捷键与私有标记参考](docs/effie-reference.md)
+[简体中文](README.zh-CN.md) | [Introduction (Chinese)](介绍文章.md) | [Feature comparison (Chinese)](docs/effie-comparison.md) | [Effie shortcuts & markers reference (Chinese)](docs/effie-reference.md)
 
-在 Obsidian 中使用 Effie 的输入语法和可选快捷键。标准格式直接保存为 Obsidian Markdown；`++评论++` 保留源码并自渲染。纯本地运行，无网络、账号或遥测。
+Effie input syntax and optional writing shortcuts for Obsidian. Standard formatting is saved as native Obsidian Markdown. `++comments++` keep their source markers and use custom rendering. Runs locally, with no network, account or telemetry.
 
-## 写作外观
+## Writing appearance
 
-- **保留 Markdown 符号的样式编辑**：`**`、`_`、`~~`、`==`、`++` 与文字效果同时显示，光标移入移出不收起符号。独立开关，默认关闭；关闭恢复此前编辑模式。
-- **Effie 文稿配色**：从 Effie Windows 7.6.1 核对的 10 套配色，分别给粗体、斜体、删除线、标注、评论及符号着色；可固定选择、跟随宿主明暗，或保留宿主主题。只改变文稿区。
-- **打字机模式**：输入和移动光标时居中，留白随窗格高度调整，可与前两项自由组合。
+- **Styled editing with visible Markdown** keeps `**`, `_`, `~~`, `==` and `++` alongside their text effects. Moving the caret does not hide or reveal tokens. Off by default; turning it off restores the previous editor mode.
+- **Effie document palettes** provide 10 palettes verified against Effie Windows 7.6.1, with dedicated colors for bold, italic, strikethrough, highlights, comments and markers. Choose a fixed palette, follow host brightness, or keep the host theme. Only document panes are colored.
+- **Typewriter mode** centers typing and cursor navigation, with padding based on pane height. All three options are independent.
 
-入口：**设置 → Effie 兼容 → 写作外观**。行内符号保持可见；`---` 渲染为横线，普通及嵌套列表显示圆点，`- [ ]`／`- [x]` 变成可点击任务框，勾选只更新 Markdown 状态字符，可撤销。图片、表格等仍显示源码，阅读视图不受影响。详见 [使用说明、配色依据与限制](docs/writing-appearance.md)。
+Open **Settings → Effie Compatible → Writing appearance**. Inline markers stay visible; horizontal rules, nested list bullets and clickable task checkboxes render normally. Toggling a task changes only its Markdown status character and is undoable. Images and tables still show source; Reading view is unchanged. Original pale markers and strikethrough colors have low contrast; use the host theme for higher readability. See the [appearance guide (Chinese)](docs/writing-appearance.md).
 
-结构渲染修复已包含在 `0.0.3`；升级保留既有设置，旧版 Release 保留。
+These structural-rendering fixes are included in `0.0.4`. Upgrading preserves existing settings and earlier releases remain available.
 
-![行内保留符号，分隔线、列表与任务框正常渲染](docs/screenshots/12-mixed-markdown.png)
+![Visible inline Markdown with rendered rules, lists and task controls](docs/screenshots/12-mixed-markdown.png)
 
-## 截图
+## Screenshots
 
-实时预览（`==标注==`、`++评论++`、note 提示框、代码块）：
+Live Preview with `==highlight==`, `++comment++`, a note callout and a fenced code block:
 
-![实时预览](docs/screenshots/01-live-preview.png)
+![Live Preview](docs/screenshots/01-live-preview.png)
 
-阅读视图：
+Reading view:
 
-![阅读视图](docs/screenshots/04-reading-view.png)
+![Reading view](docs/screenshots/04-reading-view.png)
 
-设置页中的 Effie 快捷键预设（默认启用，可逐项或整体关闭）：
+The Effie shortcut preset in settings (on by default, each binding or the whole preset can be turned off):
 
-![Effie 快捷键预设](docs/screenshots/06-settings-shortcuts.png)
+![Effie shortcut preset](docs/screenshots/06-settings-shortcuts.png)
 
-截图见 [docs/screenshots/](docs/screenshots/)：原版 8 张演示，加上保留符号编辑的明暗配色与写作外观设置。完整说明见 [介绍文章](介绍文章.md) 和 [写作外观](docs/writing-appearance.md)。
+[docs/screenshots/](docs/screenshots/) contains the original eight examples plus visible-Markdown light/dark palettes and writing appearance settings. See the [introduction (Chinese)](介绍文章.md) and [appearance guide (Chinese)](docs/writing-appearance.md).
 
-## 安装与开始使用
+## Install and try
 
-当前版本 `0.0.3`，可从 [GitHub Releases 0.0.3](https://github.com/Henglie/Effie-Compatible/releases/tag/0.0.3) 下载，尚未发布到 Obsidian 社区插件市场。
+Version `0.0.4` is available from [GitHub Releases 0.0.4](https://github.com/Henglie/Effie-Compatible/releases/tag/0.0.4). Submission to the Obsidian community plugin directory is in progress.
 
-1. 在笔记库中新建 `.obsidian/plugins/effie-compatible/`。
-2. 从 Release 0.0.3 下载 `main.js`、`manifest.json`、`styles.css` 放入该目录（`LICENSE`、`NOTICE` 一并附上）；或者从源码构建：`npm ci`，执行 `npm run stage`，把生成的 `build/effie-compatible` 整个文件夹复制到 `.obsidian/plugins/`。
-3. 重启 Obsidian，在「设置 → 第三方插件」中启用 **Effie Compatible**。
-4. 新建笔记，输入 `::标注::`，结果保存为 `==标注==`。
+1. Create `<vault>/.obsidian/plugins/effie-compatible/`.
+2. Download `main.js`, `manifest.json` and `styles.css` from Release 0.0.4 into that folder (`LICENSE` and `NOTICE` are included too). Or build from source with `npm ci` and `npm run stage`, then copy the generated `build/effie-compatible` folder into `.obsidian/plugins/`.
+3. Restart Obsidian and enable **Effie Compatible** under Settings → Community plugins.
+4. Type `::highlight::` in a new note. It is saved as `==highlight==`.
 
-安装后不需要 Node.js，也不需要联网。开发环境与验证命令见 [CONTRIBUTING.md](CONTRIBUTING.md)；文件白名单和交付方式见 [发布说明](docs/release.md)。
+Node.js is only needed for development. The installed plugin requires no network connection. See [CONTRIBUTING.md](CONTRIBUTING.md) for development and verification, and [release scope](docs/release.md) for distribution contents.
 
-## 输入语法
+## Syntax
 
-| Effie 输入 | 保存和显示方式 |
-|---|---|
-| `::标注::` | 闭合后转为 `==标注==` |
-| 行首 `%%` 加空格 | 生成可见的 `> [!note] 注释` 提示框（英文界面为 `Note`） |
-| 行首两个反引号加空格 | 生成标准围栏代码块，光标进入代码区 |
-| `++评论++` | 保留符号；实时预览和阅读模式使用评论样式 |
-| 标题、粗体、斜体、删除线、列表、引用、行内代码 | 沿用 Obsidian 原生 Markdown |
+- A completed `::highlight::` becomes `==highlight==`.
+- `%%` followed by a space at the start of a line inserts a visible `> [!note] 注释` callout (`Note` in the English UI).
+- Two backticks followed by a space at the start of a line insert fenced code, with the cursor inside.
+- `++comment++` stays in the file. Normal Live Preview reveals markers while editing; visible Markdown mode always shows them. Reading view uses custom styling. Same-line comments support nested Markdown such as bold.
+- Headings, emphasis, strikethrough, lists, blockquotes and inline code use native Markdown.
+- Type `/` at the start of a line or after whitespace for the formatting menu. Escape dismisses it without removing the slash.
 
-- 普通实时预览编辑评论时显示 `++`；开启保留符号模式后始终显示。支持同一行内的评论及其中的粗体等 Markdown。
-- 行首或空白后输入 `/`，选择标记；`Esc` 关闭菜单并保留斜杠。
-- 代码、YAML 属性、链接、公式、HTML、转义文本和原生隐藏注释中的符号保持原样。
-- **行首 `%% ` 在本插件中表示可见注释。** 使用 Obsidian 原生隐藏注释时，关闭插件设置中的「注释转提示框」。
-- 粘贴转换默认关闭，可单独开启。现有文本：选中后从命令面板执行「Effie Compatible：转换选中的 Effie 语法」。操作可撤销。
-- 打开笔记不会自动转换历史内容。包含歧义的未闭合标记、交叉标记和含 `==` 的标注保留原样。
+Code, frontmatter, links, math, HTML, escapes and native hidden comments are protected. **Line-start `%% ` means a visible annotation when its conversion switch is enabled.** Disable “Convert annotations” to use native Obsidian hidden comments there.
 
-## 快捷键与冲突
+Paste conversion is off by default. Enable it separately, or select existing text and run “Effie Compatible: Convert selected Effie syntax”. Conversion is undoable. Opening a note never normalizes existing text. Unclosed/crossed markers and ambiguous highlights containing `==` remain literal.
 
-设置中的 **Effie 快捷键预设默认启用**。可逐项取消键位，也可整体关闭交还原快捷键。预设只在 Markdown 编辑区生效；停用插件即可恢复宿主键位，不修改 Obsidian 的快捷键配置。
+## Shortcuts
 
-支持格式编辑、一至六级标题、列表、引用、代码、评论、注释、清除格式、表格、链接、库内图片、脚注、时间戳、折叠、侧栏、统计和打字机模式。`Tab`／`Shift+Tab` 列表缩进使用宿主原生行为。
+The **Effie shortcut preset is on by default**. Disable individual conflicting bindings, or turn the whole preset off, to get the previous keys back. Bindings only take priority inside the Markdown editor. The plugin does not rewrite Obsidian's hotkey configuration. Disabling a binding or unloading the plugin restores the host behavior.
 
-例如：`Ctrl+D` 删除线、`Ctrl+Shift+M` 标注、`Ctrl+Alt+M` 评论、`Ctrl+T` 表格、`Ctrl+K` 链接、`Ctrl+L` 清除选中格式。完整预设显示在插件设置中；macOS 上 `Ctrl` 对应 `Cmd`。所有命令也可直接使用命令面板或在 Obsidian「快捷键」中自行绑定。29 个预设键位与 Effie Windows 键位表的逐条对照见 [Effie 快捷键与私有标记参考](docs/effie-reference.md)。
+The preset covers 29 editor and view actions: formatting, headings 1–6, lists, quotes, code, comments, annotations, clearing selected formatting, tables, links, existing vault images, footnotes, timestamps, redo, folding, sidebars, statistics and typewriter mode. Native Tab/Shift+Tab handle list indentation. The full binding list is shown in settings; Ctrl maps to Cmd on macOS. Every action also has an Obsidian command for manual hotkey assignment. See the [Effie shortcuts and private markers reference](docs/effie-reference.md) for every preset key and its mapping from Effie's Windows shortcut tables.
 
-库内图片命令选择已有附件；新增图片沿用 Obsidian 粘贴或拖入文件的方式。统计按当前选区或整篇源码计算；打字机模式使输入行保持在编辑区中部。
+Examples: Ctrl+D strikethrough; Ctrl+Shift+M highlight; Ctrl+Alt+M comment; Ctrl+T table; Ctrl+K link; Ctrl+L clear selected formatting. New image attachments use Obsidian's normal paste/drag behavior. Statistics count the selection or whole source document. Typewriter mode keeps the input line near the editor center.
 
-## 兼容范围
+## Compatibility and limits
 
-面向 Obsidian 1.5.0+ 的 CodeMirror 6 编辑器；实际宿主验证范围见 [CONTRIBUTING.md](CONTRIBUTING.md)。旧式编辑器不在范围内。移动端可使用输入语法和命令，尚未进行真机验收；macOS／Linux 键盘行为尚未实机验证。
+Targets the CodeMirror 6 editor in Obsidian 1.5.0+. See [development notes](CONTRIBUTING.md) for the actually tested host. The legacy editor is outside the scope. Mobile input and commands are intended to work but have not been tested on physical devices; macOS/Linux keyboard behavior has not been tested on those systems.
 
-插件提供写作编辑兼容，不读取 `.effie` 归档，也不解码其中的私有图片、表格或链接对象（`![img:…]`、`![lnk:…]`、`![tbl:…]`）。思维导图、AI、EffieSheet、Effie 专属文件导出和软件菜单不属于此插件；逐项比较见 [Effie 功能对照](docs/effie-comparison.md)。转换得到的原生 Markdown 可在停用插件后继续使用；评论停用后显示为原始 `++评论++`。
+This plugin does not unpack `.effie` archives, decode their private objects (`![img:…]`, `![lnk:…]`, `![tbl:…]`), or implement mind maps, AI, EffieSheet, Effie-specific exports or application menus. See the [Effie feature comparison](docs/effie-comparison.md) for the itemized table. Native Markdown remains usable without the plugin; comments then appear as literal `++comment++`.
 
-## 更新与许可
+## Changes and license
 
-`0.0.3` 更新：
+`0.0.4` adjusts the plugin description and settings headings for the community directory checks and makes English the default README; `0.0.3` fixed horizontal rules, list bullets and clickable tasks in visible-Markdown mode, including keyboard toggling and undo/redo. Earlier releases remain available. See [CHANGELOG.md](CHANGELOG.md).
 
-- 修复了分隔线渲染
-- 修复了列表圆点显示
-- 修复了任务框的勾选
-- 完善了任务键盘操作
-- 完善了任务撤销重做
+Copyright 2026 Henglie. Licensed under [Apache-2.0](LICENSE); third-party licenses are in [NOTICE](NOTICE). This is an independent compatibility plugin and is not affiliated with Effie.
 
-历史见 [CHANGELOG.md](CHANGELOG.md)。
-
-Copyright 2026 Henglie。源码采用 [Apache-2.0](LICENSE)，第三方许可见 [NOTICE](NOTICE)。这是独立兼容插件，与 Effie 官方无关联。
-
-语义依据：[Effie 标记语法](https://blog.effie.co/effie-标记语法快速入门/)、[Effie Windows 教程](https://blog.effie.co/effie-tutorial-win/)。
+References: [Effie syntax](https://blog.effie.co/effie-标记语法快速入门/), [Effie Windows tutorial](https://blog.effie.co/effie-tutorial-win/).

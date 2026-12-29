@@ -44,7 +44,7 @@ export class EffieSettingsTab extends PluginSettingTab {
     const { containerEl: container, plugin } = this;
     const t = plugin.t;
     container.empty();
-    container.createEl('h2', { text: t('settings') });
+    new Setting(container).setName(t('settings')).setHeading();
     new Setting(container).setName(t('language')).addDropdown(drop => drop
       .addOptions({ auto: t('automatic'), zh: '简体中文', en: 'English' })
       .setValue(plugin.settings.language).onChange(async value => {
@@ -52,7 +52,7 @@ export class EffieSettingsTab extends PluginSettingTab {
         await plugin.saveSettings();
         this.display();
       }));
-    container.createEl('h3', { text: t('writing') });
+    new Setting(container).setName(t('writing')).setHeading();
     new Setting(container).setName(t('visibleSyntax')).setDesc(t('visibleSyntaxDesc'))
       .addToggle(toggle => toggle.setValue(plugin.settings.visibleSyntax).onChange(async value => {
         plugin.settings.visibleSyntax = value;
@@ -70,7 +70,7 @@ export class EffieSettingsTab extends PluginSettingTab {
         plugin.settings.typewriter = value;
         await plugin.saveSettings();
       }));
-    container.createEl('h3', { text: t('conversion') });
+    new Setting(container).setName(t('conversion')).setHeading();
     container.createEl('p', { text: t('conversionDesc'), cls: 'setting-item-description' });
     const toggles: [keyof Settings, MessageKey, MessageKey?][] = [
       ['highlights', 'highlights', 'highlightsDesc'],
@@ -88,7 +88,7 @@ export class EffieSettingsTab extends PluginSettingTab {
         await plugin.saveSettings();
       }));
     }
-    container.createEl('h3', { text: t('shortcuts') });
+    new Setting(container).setName(t('shortcuts')).setHeading();
     new Setting(container).setName(t('shortcuts')).setDesc(t('shortcutsDesc')).addToggle(toggle => toggle
       .setValue(plugin.settings.shortcutPreset).onChange(async value => {
         plugin.settings.shortcutPreset = value;

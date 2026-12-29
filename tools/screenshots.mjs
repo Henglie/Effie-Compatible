@@ -276,11 +276,11 @@ try {
       toggles,
       presetEnabled: presetRow?.querySelector('.checkbox-container')?.classList.contains('is-enabled'),
       headingTop: (() => {
-        const heading = [...document.querySelectorAll('.vertical-tab-content h3')].find(node => node.textContent.trim() === 'Effie 快捷键预设');
+        const heading = [...document.querySelectorAll('.vertical-tab-content .setting-item-heading .setting-item-name')].find(node => node.textContent.trim() === 'Effie 快捷键预设');
         return heading ? heading.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop : -1;
       })(),
       conversionTop: (() => {
-        const heading = [...document.querySelectorAll('.vertical-tab-content h3')].find(node => node.textContent.trim() === '输入转换');
+        const heading = [...document.querySelectorAll('.vertical-tab-content .setting-item-heading .setting-item-name')].find(node => node.textContent.trim() === '输入转换');
         return heading ? heading.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop : -1;
       })(),
       keyRowCount: keyRows.length,

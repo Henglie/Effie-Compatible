@@ -32,32 +32,59 @@ export function inputConversion(getSettings: () => Settings, getOptions: () => C
   });
 }
 
-export function editorDecorations(getSettings: () => Settings, getOptions: () => ConversionOptions): Extension {
+export function editorDecorations(getSettings: () => Settings, getOptions: () => ConversionOptions, onModeChange: () => void): Extension {
   return ViewPlugin.fromClass(class {
     decorations: DecorationSet = Decoration.none;
     private frame: number | null = null;
+    private modeFrame: number | null = null;
     private parsedDoc: EditorState['doc'] | null = null;
     private pairs: ReturnType<typeof findPairs> = [];
-    constructor(private view: EditorView) { this.build(); }
+    private resize: ResizeObserver;
+    private centerRequested = false;
+    private destroyed = false;
+    constructor(private view: EditorView) {
+      this.resize = new ResizeObserver(() => this.measureTypewriter(false));
+      this.resize.observe(view.scrollDOM);
+      this.build();
+      this.syncMode();
+      this.measureTypewriter(true);
+    }
     update(update: ViewUpdate): void {
       if (update.docChanged || update.selectionSet || update.viewportChanged) this.build();
-      if (getSettings().typewriter && update.docChanged && update.transactions.some(tr => tr.isUserEvent('input.type'))) {
-        this.view.requestMeasure({
-          read: view => {
-            const cursor = view.coordsAtPos(view.state.selection.main.head);
-            if (!cursor) return null;
-            const scroller = view.scrollDOM.getBoundingClientRect();
-            return view.scrollDOM.scrollTop + (cursor.top + cursor.bottom - scroller.top - scroller.bottom) / 2;
-          },
-          write: top => {
-            if (top !== null && getSettings().typewriter) this.view.scrollDOM.scrollTop = Math.max(0, top);
-          }
-        });
-      }
+      this.syncMode();
+      if (update.docChanged || update.selectionSet) this.measureTypewriter(true);
+    }
+    private syncMode(): void {
+      if (!getSettings().visibleSyntax || !this.view.state.field(editorLivePreviewField, false) || this.modeFrame !== null) return;
+      this.modeFrame = this.view.dom.ownerDocument.defaultView!.requestAnimationFrame(() => {
+        this.modeFrame = null;
+        if (getSettings().visibleSyntax) onModeChange();
+      });
+    }
+    private measureTypewriter(center: boolean): void {
+      if (this.destroyed || !getSettings().typewriter) return;
+      this.centerRequested ||= center;
+      this.view.requestMeasure({
+        key: this,
+        read: view => {
+          const padding = view.scrollDOM.clientHeight / 2;
+          const previous = parseFloat(view.dom.ownerDocument.defaultView!.getComputedStyle(view.contentDOM).paddingTop) || 0;
+          const cursor = this.centerRequested ? view.coordsAtPos(view.state.selection.main.head) : null;
+          const scroller = view.scrollDOM.getBoundingClientRect();
+          return { padding, top: cursor ? view.scrollDOM.scrollTop + (cursor.top + cursor.bottom - scroller.top - scroller.bottom) / 2 + padding - previous : null };
+        },
+        write: measure => {
+          this.centerRequested = false;
+          if (this.destroyed || !getSettings().typewriter) return;
+          this.view.dom.style.setProperty('--effie-typewriter-padding', `${measure.padding}px`);
+          if (measure.top !== null) this.view.scrollDOM.scrollTop = Math.max(0, measure.top);
+        }
+      });
     }
     build(): void {
       this.view.dom.classList.toggle('effie-typewriter', getSettings().typewriter);
-      if (!getSettings().renderComments || !this.view.state.field(editorLivePreviewField, false)) {
+      const stable = getSettings().visibleSyntax;
+      if (!getSettings().renderComments || (!stable && !this.view.state.field(editorLivePreviewField, false))) {
         this.decorations = Decoration.none;
         return;
       }
@@ -71,7 +98,10 @@ export function editorDecorations(getSettings: () => Settings, getOptions: () =>
         if (!this.view.visibleRanges.some(r => pair.to >= r.from && pair.from <= r.to)) continue;
         const editing = this.view.state.selection.ranges.some(r => r.from <= pair.to && r.to >= pair.from);
         marks.push(Decoration.mark({ class: 'effie-comment' }).range(pair.bodyFrom, pair.bodyTo));
-        if (!editing) {
+        if (stable) {
+          marks.push(Decoration.mark({ class: 'effie-comment-marker' }).range(pair.from, pair.bodyFrom));
+          marks.push(Decoration.mark({ class: 'effie-comment-marker' }).range(pair.bodyTo, pair.to));
+        } else if (!editing) {
           marks.push(Decoration.replace({}).range(pair.from, pair.bodyFrom));
           marks.push(Decoration.replace({}).range(pair.bodyTo, pair.to));
         }
@@ -89,8 +119,12 @@ export function editorDecorations(getSettings: () => Settings, getOptions: () =>
       });
     }
     destroy(): void {
+      this.destroyed = true;
+      this.resize.disconnect();
       if (this.frame !== null) this.view.dom.ownerDocument.defaultView!.cancelAnimationFrame(this.frame);
+      if (this.modeFrame !== null) this.view.dom.ownerDocument.defaultView!.cancelAnimationFrame(this.modeFrame);
       this.view.dom.classList.remove('effie-typewriter');
+      this.view.dom.style.removeProperty('--effie-typewriter-padding');
     }
   }, {
     decorations: plugin => plugin.decorations,

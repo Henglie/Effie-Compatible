@@ -4,6 +4,18 @@
 
 在 Obsidian 中使用 Effie 的输入语法和可选快捷键。标准格式直接保存为 Obsidian Markdown；`++评论++` 保留源码并自渲染。纯本地运行，无网络、账号或遥测。
 
+## 写作外观
+
+- **保留 Markdown 符号的样式编辑**：`**`、`_`、`~~`、`==`、`++` 与文字效果同时显示，光标移入移出不收起符号。独立开关，默认关闭；关闭恢复此前编辑模式。
+- **Effie 文稿配色**：从 Effie Windows 7.6.1 核对的 10 套配色，分别给粗体、斜体、删除线、标注、评论及符号着色；可固定选择、跟随宿主明暗，或保留宿主主题。只改变文稿区。
+- **打字机模式**：输入和移动光标时居中，留白随窗格高度调整，可与前两项自由组合。
+
+入口：**设置 → Effie 兼容 → 写作外观**。保留符号模式使用带样式的源码编辑，不显示图片、表格等实时预览组件；阅读视图不受影响。详见 [使用说明、配色依据与限制](docs/writing-appearance.md)。
+
+这些外观功能已包含在 `0.0.2`；升级时保留原设置，新开关默认关闭。
+
+![保留 Markdown 符号与样式，Effie Light 配色](docs/screenshots/09-visible-markdown-light.png)
+
 ## 截图
 
 实时预览（`==标注==`、`++评论++`、note 提示框、代码块）：
@@ -18,14 +30,14 @@
 
 ![Effie 快捷键预设](docs/screenshots/06-settings-shortcuts.png)
 
-全部 8 张截图见 [docs/screenshots/](docs/screenshots/)：实时预览、编辑评论、斜杠菜单、阅读视图、输入转换设置、快捷键预设、帮助弹窗、英文示例。完整说明见 [介绍文章](介绍文章.md)。
+截图见 [docs/screenshots/](docs/screenshots/)：原版 8 张演示，加上保留符号编辑的明暗配色与写作外观设置。完整说明见 [介绍文章](介绍文章.md) 和 [写作外观](docs/writing-appearance.md)。
 
 ## 安装与开始使用
 
-当前版本 `0.0.1`，可从 [GitHub Releases 0.0.1](https://github.com/Henglie/Effie-Compatible/releases/tag/0.0.1) 下载，尚未发布到 Obsidian 社区插件市场。
+当前版本 `0.0.2`，可从 [GitHub Releases 0.0.2](https://github.com/Henglie/Effie-Compatible/releases/tag/0.0.2) 下载，尚未发布到 Obsidian 社区插件市场。
 
 1. 在笔记库中新建 `.obsidian/plugins/effie-compatible/`。
-2. 从 Release 0.0.1 下载 `main.js`、`manifest.json`、`styles.css` 放入该目录（`LICENSE`、`NOTICE` 一并附上）；或者从源码构建：`npm ci`，执行 `npm run stage`，把生成的 `build/effie-compatible` 整个文件夹复制到 `.obsidian/plugins/`。
+2. 从 Release 0.0.2 下载 `main.js`、`manifest.json`、`styles.css` 放入该目录（`LICENSE`、`NOTICE` 一并附上）；或者从源码构建：`npm ci`，执行 `npm run stage`，把生成的 `build/effie-compatible` 整个文件夹复制到 `.obsidian/plugins/`。
 3. 重启 Obsidian，在「设置 → 第三方插件」中启用 **Effie Compatible**。
 4. 新建笔记，输入 `::标注::`，结果保存为 `==标注==`。
 
@@ -41,7 +53,7 @@
 | `++评论++` | 保留符号；实时预览和阅读模式使用评论样式 |
 | 标题、粗体、斜体、删除线、列表、引用、行内代码 | 沿用 Obsidian 原生 Markdown |
 
-- 编辑评论时显示 `++`；源代码模式始终保留原始符号。支持同一行内的评论及其中的粗体等 Markdown。
+- 普通实时预览编辑评论时显示 `++`；开启保留符号模式后始终显示。支持同一行内的评论及其中的粗体等 Markdown。
 - 行首或空白后输入 `/`，选择标记；`Esc` 关闭菜单并保留斜杠。
 - 代码、YAML 属性、链接、公式、HTML、转义文本和原生隐藏注释中的符号保持原样。
 - **行首 `%% ` 在本插件中表示可见注释。** 使用 Obsidian 原生隐藏注释时，关闭插件设置中的「注释转提示框」。
@@ -66,7 +78,18 @@
 
 ## 更新与许可
 
-`0.0.1` 于 2026-12-19 发布：输入转换、评论渲染、斜杠菜单、默认启用的可配置快捷键预设，以及介绍文章、对照与参考文档。历史见 [CHANGELOG.md](CHANGELOG.md)。
+`0.0.2` 更新：
+
+- 新增了保留符号编辑
+- 新增了十套文稿配色
+- 新增了格式独立着色
+- 新增了明暗自动跟随
+- 新增了符号切换命令
+- 修复了打字机行偏移
+- 修复了分栏留白异常
+- 完善了中英使用说明
+
+历史见 [CHANGELOG.md](CHANGELOG.md)。
 
 Copyright 2026 Henglie。源码采用 [Apache-2.0](LICENSE)，第三方许可见 [NOTICE](NOTICE)。这是独立兼容插件，与 Effie 官方无关联。
 

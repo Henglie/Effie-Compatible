@@ -4,6 +4,18 @@
 
 Effie input syntax and optional writing shortcuts for Obsidian. Standard formatting is saved as native Obsidian Markdown. `++comments++` keep their source markers and use custom rendering. Runs locally, with no network, account or telemetry.
 
+## Writing appearance
+
+- **Styled editing with visible Markdown** keeps `**`, `_`, `~~`, `==` and `++` alongside their text effects. Moving the caret does not hide or reveal tokens. Off by default; turning it off restores the previous editor mode.
+- **Effie document palettes** provide 10 palettes verified against Effie Windows 7.6.1, with dedicated colors for bold, italic, strikethrough, highlights, comments and markers. Choose a fixed palette, follow host brightness, or keep the host theme. Only document panes are colored.
+- **Typewriter mode** centers typing and cursor navigation, with padding based on pane height. All three options are independent.
+
+Open **Settings → Effie Compatible → Writing appearance**. Visible Markdown uses styled Source mode rather than Live Preview widgets for images and tables; Reading view is unchanged. Original pale markers and strikethrough colors have low contrast; select the host theme for higher readability. See the [appearance guide and palette provenance (Chinese)](docs/writing-appearance.md).
+
+These appearance features are included in `0.0.2`. Upgrading preserves existing settings; the new visible-Markdown switch is off by default.
+
+![Styled editing with visible Markdown and the Effie Light palette](docs/screenshots/09-visible-markdown-light.png)
+
 ## Screenshots
 
 Live Preview with `==highlight==`, `++comment++`, a note callout and a fenced code block:
@@ -18,14 +30,14 @@ The Effie shortcut preset in settings (on by default, each binding or the whole 
 
 ![Effie shortcut preset](docs/screenshots/06-settings-shortcuts.png)
 
-All eight screenshots live in [docs/screenshots/](docs/screenshots/): Live Preview, editing a comment, slash menu, Reading view, conversion settings, shortcut preset, help dialog and an English sample note. See the [introduction (Chinese)](介绍文章.md) for a walkthrough.
+[docs/screenshots/](docs/screenshots/) contains the original eight examples plus visible-Markdown light/dark palettes and writing appearance settings. See the [introduction (Chinese)](介绍文章.md) and [appearance guide (Chinese)](docs/writing-appearance.md).
 
 ## Install and try
 
-Version `0.0.1` is available from [GitHub Releases 0.0.1](https://github.com/Henglie/Effie-Compatible/releases/tag/0.0.1). It is not published to the Obsidian community plugin directory.
+Version `0.0.2` is available from [GitHub Releases 0.0.2](https://github.com/Henglie/Effie-Compatible/releases/tag/0.0.2). It is not published to the Obsidian community plugin directory.
 
 1. Create `<vault>/.obsidian/plugins/effie-compatible/`.
-2. Download `main.js`, `manifest.json` and `styles.css` from Release 0.0.1 into that folder (`LICENSE` and `NOTICE` are included too). Or build from source with `npm ci` and `npm run stage`, then copy the generated `build/effie-compatible` folder into `.obsidian/plugins/`.
+2. Download `main.js`, `manifest.json` and `styles.css` from Release 0.0.2 into that folder (`LICENSE` and `NOTICE` are included too). Or build from source with `npm ci` and `npm run stage`, then copy the generated `build/effie-compatible` folder into `.obsidian/plugins/`.
 3. Restart Obsidian and enable **Effie Compatible** under Settings → Community plugins.
 4. Type `::highlight::` in a new note. It is saved as `==highlight==`.
 
@@ -36,7 +48,7 @@ Node.js is only needed for development. The installed plugin requires no network
 - A completed `::highlight::` becomes `==highlight==`.
 - `%%` followed by a space at the start of a line inserts a visible `> [!note] 注释` callout (`Note` in the English UI).
 - Two backticks followed by a space at the start of a line insert fenced code, with the cursor inside.
-- `++comment++` stays in the file. Live Preview and Reading view style the comment; editing reveals its markers. Same-line comments support nested Markdown such as bold.
+- `++comment++` stays in the file. Normal Live Preview reveals markers while editing; visible Markdown mode always shows them. Reading view uses custom styling. Same-line comments support nested Markdown such as bold.
 - Headings, emphasis, strikethrough, lists, blockquotes and inline code use native Markdown.
 - Type `/` at the start of a line or after whitespace for the formatting menu. Escape dismisses it without removing the slash.
 
@@ -60,7 +72,7 @@ This plugin does not unpack `.effie` archives, decode their private objects (`![
 
 ## Changes and license
 
-`0.0.1` was released on 2026-12-19: input conversion, comment rendering, slash menu, an on-by-default configurable shortcut preset, plus the introduction, comparison and reference documents. See [CHANGELOG.md](CHANGELOG.md).
+`0.0.2` adds styled editing with visible Markdown, 10 Effie document palettes, dedicated formatting colors, automatic light/dark selection and a mode toggle command. Fixes typewriter centering and split-pane padding; updates Chinese and English guidance. See [CHANGELOG.md](CHANGELOG.md).
 
 Copyright 2026 Henglie. Licensed under [Apache-2.0](LICENSE); third-party licenses are in [NOTICE](NOTICE). This is an independent compatibility plugin and is not affiliated with Effie.
 

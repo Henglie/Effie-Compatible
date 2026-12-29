@@ -8,22 +8,34 @@ import { editorDecorations, inputConversion, shortcutExtension } from './editor'
 import { applyEdits, conversionEdits, type ConversionOptions } from './syntax';
 import { renderComments } from './render';
 import { SlashSuggest } from './suggest';
+import { WritingAppearance } from './appearance';
 
 export default class EffiePlugin extends Plugin {
   settings!: Settings;
   private extensions: Extension[] = [];
   private localizedCommands: { command: Command; label: MessageKey }[] = [];
   private slashSuggest!: SlashSuggest;
+  private appearance!: WritingAppearance;
   get t(): (key: MessageKey) => string { return translator(this.settings.language); }
 
   async onload(): Promise<void> {
     this.settings = loadSettings(await this.loadData());
+    this.appearance = new WritingAppearance(this.app, () => this.settings);
+    this.register(() => this.appearance.destroy());
+    this.registerEvent(this.app.workspace.on('layout-change', () => { void this.appearance.sync(); }));
+    this.registerEvent(this.app.workspace.on('css-change', () => { void this.appearance.sync(); }));
+    this.app.workspace.onLayoutReady(() => { void this.appearance.sync(); });
     this.buildExtensions();
     this.registerEditorExtension(this.extensions);
     for (const action of ACTIONS) {
       const command = this.addCommand({ id: action.id, name: this.t(action.id), editorCallback: editor => this.execute(action.id, editor) });
       this.localizedCommands.push({ command, label: action.id });
     }
+    this.localizedCommands.push({ command: this.addCommand({ id: 'visible-syntax', name: this.t('toggleVisibleSyntax'), callback: async () => {
+      this.settings.visibleSyntax = !this.settings.visibleSyntax;
+      await this.saveSettings();
+      new Notice(this.t(this.settings.visibleSyntax ? 'visibleSyntaxOn' : 'visibleSyntaxOff'));
+    } }), label: 'toggleVisibleSyntax' });
     this.localizedCommands.push({ command: this.addCommand({ id: 'convert-selection', name: this.t('convertSelection'), editorCallback: editor => this.convertSelection(editor) }), label: 'convertSelection' });
     this.localizedCommands.push({ command: this.addCommand({ id: 'help', name: this.t('help'), callback: () => this.showHelp() }), label: 'help' });
     this.registerMarkdownPostProcessor((element, ctx) => {
@@ -42,7 +54,7 @@ export default class EffiePlugin extends Plugin {
   private buildExtensions(): void {
     this.extensions.length = 0;
     this.extensions.push(inputConversion(() => this.settings, () => this.options()));
-    this.extensions.push(editorDecorations(() => this.settings, () => this.options()));
+    this.extensions.push(editorDecorations(() => this.settings, () => this.options(), () => { void this.appearance.sync(); }));
     if (this.settings.shortcutPreset) {
       this.extensions.push(shortcutExtension(ACTIONS.filter(a => a.key && !this.settings.disabledShortcuts.includes(a.id)).map(action => ({
         key: action.key!,
@@ -61,6 +73,7 @@ export default class EffiePlugin extends Plugin {
     for (const { command, label } of this.localizedCommands) command.name = `${this.manifest.name}: ${this.t(label)}`;
     this.buildExtensions();
     this.app.workspace.updateOptions();
+    await this.appearance.sync();
     // Re-render only currently open Markdown previews, never rewrite their documents.
     this.app.workspace.iterateAllLeaves(leaf => {
       if (leaf.view instanceof MarkdownView) leaf.view.previewMode.rerender(true);

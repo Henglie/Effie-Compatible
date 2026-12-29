@@ -8,12 +8,19 @@
 
 运行依赖由 Obsidian 提供：`obsidian`、CodeMirror。独立解析器 `@lezer/markdown` 及其 common/highlight 依赖打包进入 `main.js`，避免依赖宿主的解析器版本；MIT 正文随 `NOTICE` 分发。不带开发依赖、调试映射、个人笔记、`data.json`、内部交接或本机启动脚本。
 
-插件使用宿主主题，平台与架构跟随 Obsidian；已验证平台与未测项见开发说明。没有按渠道拆分的功能或额外授权文件。
+设置界面使用宿主控件与主题，文稿配色可独立选择 Effie 配色或保留宿主主题；平台与架构跟随 Obsidian。已验证平台与未测项见开发说明。没有按渠道拆分的功能或额外授权文件。
+
+## 0.0.2 发布（2026-12-29）
+
+- GitHub Release：<https://github.com/Henglie/Effie-Compatible/releases/tag/0.0.2>；tag 与插件运行版本均为 `0.0.2`。
+- 附件按 `plugin` 白名单上传 5 个文件；发布前从白名单生成独立归档、解包核对文件集合／哈希，并在隔离宿主验证解包产物。公开源码按 `source` 白名单独立导出并重建。
+- 新增保留符号编辑和 10 套文稿配色，改进打字机居中；设置及使用边界见 [写作外观](writing-appearance.md)。
+- 升级覆盖运行文件，不覆盖 `data.json`、快捷键配置或笔记；旧插件备份放在库外。`0.0.1` 历史资产保持不变。
 
 ## 0.0.1 发布（2026-12-19）
 
-- GitHub Release：<https://github.com/Henglie/Effie-Compatible/releases/tag/0.0.1>，tag `0.0.1` 与 `manifest.json` 版本一致。
-- 资产来自 `build/effie-compatible/`：`main.js`、`manifest.json`、`styles.css`、`LICENSE`、`NOTICE`；与 `npm run check` 后根目录同名文件逐字节一致。
+- GitHub Release：<https://github.com/Henglie/Effie-Compatible/releases/tag/0.0.1>，tag `0.0.1` 与当时 `manifest.json` 版本一致。
+- 发布当时的资产来自 `build/effie-compatible/`：`main.js`、`manifest.json`、`styles.css`、`LICENSE`、`NOTICE`；与当时 `npm run check` 后根目录同名文件逐字节一致。
 - 安装方式：把资产放入 `<笔记库>/.obsidian/plugins/effie-compatible/`，重启后在第三方插件中启用。需手动安装，尚未上架社区插件市场。
 
 ## 正式发布

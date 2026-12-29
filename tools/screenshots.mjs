@@ -67,7 +67,20 @@ A ++quiet note for later++ can sit inside a sentence without breaking the flow.
 
 - **Bold**, *italic*, ~~strikethrough~~ and \`inline code\` stay native Markdown
 `;
-for (const [name, text] of [['写作语法演示.md', NOTE_MAIN], ['评论编辑演示.md', NOTE_COMMENT], ['快捷标记.md', NOTE_SLASH], ['Syntax demo.md', NOTE_EN]]) {
+const NOTE_VISIBLE = `# 保留符号的样式编辑
+
+**粗体保留星号**，_斜体保留下划线_，~~删除线保留波浪号~~。
+
+==标注有高亮==，++评论也保留加号++。
+
+光标在这些文字之间移动，符号始终可见。
+
+- 配色、保留符号、打字机模式分别开关
+- 文稿仍然保存为原生 Markdown
+
+\`**代码中的符号保持原样**\`
+`;
+for (const [name, text] of [['写作语法演示.md', NOTE_MAIN], ['评论编辑演示.md', NOTE_COMMENT], ['快捷标记.md', NOTE_SLASH], ['Syntax demo.md', NOTE_EN], ['保留符号写作.md', NOTE_VISIBLE]]) {
   await writeFile(path.join(vault, name), text);
 }
 await writeFile(path.join(profile, 'obsidian.json'), JSON.stringify({ vaults: { effiedemo: { path: vault, ts: Date.now(), open: true } } }));
@@ -251,6 +264,10 @@ try {
         const heading = [...document.querySelectorAll('.vertical-tab-content h3')].find(node => node.textContent.trim() === 'Effie 快捷键预设');
         return heading ? heading.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop : -1;
       })(),
+      conversionTop: (() => {
+        const heading = [...document.querySelectorAll('.vertical-tab-content h3')].find(node => node.textContent.trim() === '输入转换');
+        return heading ? heading.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop : -1;
+      })(),
       keyRowCount: keyRows.length,
       enabledKeyRows: keyRows.filter(row => row.querySelector('.checkbox-container').classList.contains('is-enabled')).length,
       buttons: [...document.querySelectorAll('.vertical-tab-content button')].map(button => button.textContent.trim()).filter(text => /全部|帮助|说明/.test(text)),
@@ -260,7 +277,7 @@ try {
   check('settings defaults: conversion on, paste conversion off, shortcut preset on', settingsState.toggles, { '标注转高亮': true, '注释转提示框': true, 'Effie 代码块': true, '转换粘贴内容': false, '渲染 Effie 评论': true, '斜杠标记面板': true, '打字机模式': false });
   check('shortcut preset lists 29 enabled key bindings by default', [settingsState.presetEnabled, settingsState.keyRowCount, settingsState.enabledKeyRows], [true, 29, 29]);
   check('settings provide enable-all, disable-all and guide buttons', settingsState.buttons.includes('全部启用') && settingsState.buttons.includes('全部关闭') && settingsState.hasGuideButton, true);
-  await settingsPage.evaluate(() => { document.querySelector('.vertical-tab-content').scrollTop = 0; });
+  await settingsPage.evaluate(top => { document.querySelector('.vertical-tab-content').scrollTop = Math.max(0, top - 18); }, settingsState.conversionTop);
   await sleep(300);
   await saveShot('05-settings-conversion.png', await settingsPage.screenshot());
   await settingsPage.evaluate(headingTop => {
@@ -303,10 +320,48 @@ try {
   await sleep(450);
   await saveShot('08-syntax-english.png', await page.screenshot());
 
+  await page.evaluate(async () => {
+    const plugin = app.plugins.plugins['effie-compatible'];
+    plugin.settings.language = 'zh';
+    await plugin.saveSettings();
+  });
+  await openNote('保留符号写作.md');
+  await page.evaluate(async () => { await app.setting.open(); await app.setting.openTabById('effie-compatible'); });
+  const writingPage = await pageWith(() => !!document.querySelector('.modal.mod-settings')?.textContent.includes('写作外观'), 'writing appearance settings');
+  await writingPage.evaluate(() => { document.querySelector('.vertical-tab-content').scrollTop = 0; });
+  const row = label => writingPage.locator('.vertical-tab-content .setting-item').filter({ has: writingPage.getByText(label, { exact: true }) });
+  await row('保留 Markdown 符号的样式编辑').locator('.checkbox-container').click();
+  await row('文稿配色').locator('select:not([aria-hidden="true"])').selectOption('light');
+  await page.waitForFunction(() => {
+    const plugin = app.plugins.plugins['effie-compatible'];
+    return plugin.settings.visibleSyntax && plugin.settings.colorTheme === 'light' && app.workspace.activeLeaf.view.getState().source === true;
+  });
+  check('native writing controls enable visible syntax and palette', await page.evaluate(() => ({
+    enabled: app.plugins.plugins['effie-compatible'].settings.visibleSyntax,
+    palette: app.plugins.plugins['effie-compatible'].settings.colorTheme,
+    source: app.workspace.activeLeaf.view.getState().source
+  })), { enabled: true, palette: 'light', source: true });
+  await sleep(350);
+  await saveShot('11-settings-writing.png', await writingPage.screenshot());
+  await page.evaluate(() => app.setting.close());
+  await content().focus();
+  await page.keyboard.press('Control+End');
+  await sleep(350);
+  check('visible syntax screenshot preserves the complete source', await page.evaluate(() => app.workspace.activeLeaf.view.editor.getValue()), NOTE_VISIBLE);
+  await saveShot('09-visible-markdown-light.png', await page.screenshot());
+  await page.evaluate(async () => { await app.setting.open(); await app.setting.openTabById('effie-compatible'); });
+  const darkPage = await pageWith(() => !!document.querySelector('.modal.mod-settings')?.textContent.includes('写作外观'), 'writing palette selector');
+  await darkPage.locator('.vertical-tab-content .setting-item').filter({ has: darkPage.getByText('文稿配色', { exact: true }) }).locator('select:not([aria-hidden="true"])').selectOption('dark');
+  await page.waitForFunction(() => app.plugins.plugins['effie-compatible'].settings.colorTheme === 'dark');
+  await page.evaluate(() => app.setting.close());
+  await sleep(350);
+  await saveShot('10-visible-markdown-dark.png', await page.screenshot());
+
   check('no page errors during capture', errors, []);
   const metadata = await page.evaluate(() => ({ userAgent: navigator.userAgent, language: app.plugins.plugins['effie-compatible'].settings.language }));
   const sourceSha = createHash('sha256').update(await readFile('main.js')).digest('hex');
-  const report = { root, outputDir, metadata, sourceSha256: sourceSha, checks, shots, errors };
+  const stylesSha = createHash('sha256').update(await readFile('styles.css')).digest('hex');
+  const report = { root, outputDir, metadata, sourceSha256: sourceSha, stylesSha256: stylesSha, checks, shots, errors };
   await writeFile(path.join(root, 'report.json'), JSON.stringify(report, null, 2));
   console.log(JSON.stringify({ ok: true, root, outputDir, checks: checks.length, shots }, null, 2));
 } finally {

@@ -20,10 +20,120 @@
 }
 
 .effie-typewriter .cm-content {
-  padding-block: 40vh 50vh;
+  padding-block: var(--effie-typewriter-padding, 40vh) !important;
 }
 
 .effie-shortcut-items {
   padding-inline-start: var(--size-4-4);
   border-inline-start: 2px solid var(--background-modifier-border);
+}
+
+.effie-visible-syntax .cm-content .cm-header {
+  font-size: inherit;
+}
+
+.effie-visible-syntax .cm-content .cm-formatting {
+  opacity: 1;
+}
+
+.effie-visible-syntax .cm-content .effie-comment {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.effie-comment-marker {
+  color: var(--text-faint);
+}
+
+.effie-colors {
+  --text-normal: var(--effie-text);
+  --bold-color: var(--effie-bold-text);
+  --italic-color: var(--effie-italic-text);
+  --text-highlight-bg: var(--effie-marked-background);
+  --code-normal: var(--effie-code-text);
+  --code-background: var(--effie-code-background);
+  --blockquote-color: var(--effie-quotes-text);
+  --blockquote-background-color: var(--effie-quotes-background);
+  --h1-color: var(--effie-headings);
+  --h2-color: var(--effie-headings);
+  --h3-color: var(--effie-headings);
+  --h4-color: var(--effie-headings);
+  --h5-color: var(--effie-headings);
+  --h6-color: var(--effie-headings);
+}
+
+.effie-colors .markdown-source-view,
+.effie-colors .markdown-preview-view,
+.effie-colors .cm-editor,
+.effie-colors .cm-scroller {
+  color: var(--effie-text);
+  background-color: var(--effie-background);
+}
+
+.effie-colors .cm-content .cm-formatting {
+  color: var(--effie-flag);
+}
+
+.effie-colors .cm-content .cm-header:not(.cm-formatting),
+.effie-colors .markdown-rendered :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--effie-headings);
+}
+
+.effie-colors .cm-content .cm-em:not(.cm-formatting),
+.effie-colors .markdown-rendered em {
+  color: var(--effie-italic-text);
+}
+
+.effie-colors .cm-content .cm-formatting-em {
+  color: var(--effie-italic-flag);
+}
+
+.effie-colors .cm-content .cm-strong:not(.cm-formatting),
+.effie-colors .markdown-rendered strong {
+  color: var(--effie-bold-text);
+}
+
+.effie-colors .cm-content .cm-formatting-strong {
+  color: var(--effie-bold-flag);
+}
+
+.effie-colors .cm-content .cm-strikethrough:not(.cm-formatting),
+.effie-colors .markdown-rendered :is(del, s) {
+  color: var(--effie-delete-text);
+}
+
+.effie-colors .cm-content .cm-formatting-strikethrough {
+  color: var(--effie-delete-flag);
+}
+
+.effie-colors .cm-content .cm-highlight:not(.cm-formatting),
+.effie-colors .markdown-rendered mark {
+  color: var(--effie-marked-text);
+  background-color: var(--effie-marked-background);
+}
+
+.effie-colors .cm-content .cm-formatting-highlight {
+  color: var(--effie-marked-flag);
+}
+
+.effie-colors .cm-content .cm-inline-code:not(.cm-formatting),
+.effie-colors .markdown-rendered :not(pre) > code {
+  color: var(--effie-code-text);
+  background-color: var(--effie-code-background);
+}
+
+.effie-colors .cm-content .cm-formatting-code {
+  color: var(--effie-code-flag);
+}
+
+.effie-colors .cm-content .effie-comment,
+.effie-colors .markdown-rendered .effie-comment {
+  color: var(--effie-comment-text);
+  background: transparent;
+  border-color: var(--effie-comment-flag);
+}
+
+.effie-colors .cm-content .effie-comment-marker {
+  color: var(--effie-comment-flag);
 }

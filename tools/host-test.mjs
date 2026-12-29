@@ -6,6 +6,7 @@ import { copyFile, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { benchmarkWriting, verifyWriting } from './writing-test.mjs';
 
 const [executable, playwrightPath, tempParent] = process.argv.slice(2);
 if (!executable || !playwrightPath || !tempParent) throw new Error('Usage: node tools/host-test.mjs <Obsidian executable> <Playwright module> <existing temp parent>');
@@ -210,6 +211,8 @@ try {
     plugin.settings.typewriter = false;
     await plugin.saveSettings();
   });
+  await verifyWriting({ page, reset, check, root });
+  const typingPerformance = await benchmarkWriting({ page, reset });
   await reset('++live++\n\nend');
   check('Live Preview comment decoration', await page.locator('.cm-editor .effie-comment').textContent(), 'live');
   await reset('++plain++ and ++**bold** comment++ and \\++literal++\n\n`++code++`');
@@ -248,9 +251,19 @@ try {
   check('no plugin runtime errors', errors, []);
   const metadata = await page.evaluate(() => ({ app: app.appVersion ?? 'see userAgent', userAgent: navigator.userAgent }));
   const sha = createHash('sha256').update(await readFile('main.js')).digest('hex');
-  const report = { root, metadata, sha256: sha, results, errors };
+  const stylesSha = createHash('sha256').update(await readFile('styles.css')).digest('hex');
+  const report = { root, metadata, sha256: sha, stylesSha256: stylesSha, typingPerformance, results, errors };
   await writeFile(path.join(root, 'report.json'), JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report, null, 2));
+} catch (error) {
+  const page = browser?.contexts()[0]?.pages()[0];
+  const diagnostic = await page?.evaluate(() => {
+    const view = app.workspace.activeLeaf?.view;
+    return { state: view?.getState(), html: view?.contentEl?.innerHTML };
+  }).catch(() => null);
+  await writeFile(path.join(root, 'failure.json'), JSON.stringify({ error: String(error), results, diagnostic }, null, 2));
+  await page?.screenshot({ path: path.join(root, 'failure.png') }).catch(() => {});
+  throw error;
 } finally {
   await browser?.close();
   if (child.pid) {

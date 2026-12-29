@@ -2,6 +2,7 @@ import { PluginSettingTab, Setting, type App } from 'obsidian';
 import { ACTIONS } from './actions';
 import type EffiePlugin from './main';
 import type { Language, MessageKey } from './i18n';
+import { isColorTheme, PALETTE_NAMES, type ColorTheme } from './themes';
 
 export interface Settings {
   language: Language;
@@ -14,11 +15,14 @@ export interface Settings {
   shortcutPreset: boolean;
   disabledShortcuts: string[];
   typewriter: boolean;
+  visibleSyntax: boolean;
+  colorTheme: ColorTheme;
 }
 export const DEFAULT_SETTINGS: Settings = {
   language: 'auto', highlights: true, annotations: true, codeBlocks: true,
   convertPaste: false, renderComments: true, slashMenu: true,
-  shortcutPreset: true, disabledShortcuts: [], typewriter: false
+  shortcutPreset: true, disabledShortcuts: [], typewriter: false,
+  visibleSyntax: false, colorTheme: 'host'
 };
 
 export function loadSettings(data: unknown): Settings {
@@ -28,6 +32,7 @@ export function loadSettings(data: unknown): Settings {
   for (const key of Object.keys(DEFAULT_SETTINGS) as (keyof Settings)[]) {
     if (typeof DEFAULT_SETTINGS[key] === 'boolean' && typeof raw[key] === 'boolean') (result as unknown as Record<string, unknown>)[key] = raw[key];
   }
+  if (isColorTheme(raw.colorTheme)) result.colorTheme = raw.colorTheme;
   if (raw.language === 'auto' || raw.language === 'zh' || raw.language === 'en') result.language = raw.language;
   if (Array.isArray(raw.disabledShortcuts)) result.disabledShortcuts = raw.disabledShortcuts.filter((id): id is string => typeof id === 'string' && ACTIONS.some(a => a.id === id));
   return result;
@@ -47,6 +52,24 @@ export class EffieSettingsTab extends PluginSettingTab {
         await plugin.saveSettings();
         this.display();
       }));
+    container.createEl('h3', { text: t('writing') });
+    new Setting(container).setName(t('visibleSyntax')).setDesc(t('visibleSyntaxDesc'))
+      .addToggle(toggle => toggle.setValue(plugin.settings.visibleSyntax).onChange(async value => {
+        plugin.settings.visibleSyntax = value;
+        await plugin.saveSettings();
+      }));
+    new Setting(container).setName(t('colorTheme')).setDesc(t('colorThemeDesc'))
+      .addDropdown(drop => drop.addOptions({ host: t('hostColors'), auto: t('effieAuto'), ...PALETTE_NAMES })
+        .setValue(plugin.settings.colorTheme).onChange(async value => {
+          if (!isColorTheme(value)) return;
+          plugin.settings.colorTheme = value;
+          await plugin.saveSettings();
+        }));
+    new Setting(container).setName(t('typewriter')).setDesc(t('typewriterDesc'))
+      .addToggle(toggle => toggle.setValue(plugin.settings.typewriter).onChange(async value => {
+        plugin.settings.typewriter = value;
+        await plugin.saveSettings();
+      }));
     container.createEl('h3', { text: t('conversion') });
     container.createEl('p', { text: t('conversionDesc'), cls: 'setting-item-description' });
     const toggles: [keyof Settings, MessageKey, MessageKey?][] = [
@@ -55,8 +78,7 @@ export class EffieSettingsTab extends PluginSettingTab {
       ['codeBlocks', 'codeBlocks', 'codeBlocksDesc'],
       ['convertPaste', 'convertPaste', 'convertPasteDesc'],
       ['renderComments', 'comments', 'commentsDesc'],
-      ['slashMenu', 'slash', 'slashDesc'],
-      ['typewriter', 'typewriter']
+      ['slashMenu', 'slash', 'slashDesc']
     ];
     for (const [key, name, desc] of toggles) {
       const row = new Setting(container).setName(t(name));

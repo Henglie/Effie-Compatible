@@ -2,6 +2,12 @@
 
 文件选择的权威来源是根目录 `release-files.json`，不递归打包工作区。
 
+## 0.0.6 本地开发（2026-12-30，待发布授权）
+
+`0.0.6` 在保留符号模式下补齐块级渲染：GFM 表格按宿主 Markdown 渲染为原生表格（表头、对齐、单元格内粗体／代码／链接），`$…$` 行内公式与 `$$…$$` 块级公式由宿主 MathJax 渲染；点击或右键表格单元格、公式回到对应源码位置，光标移入显示源码、移开恢复。代码、属性、注释、转义与 `$5` 这类货币写法保持原样；引用或列表内的表格仍显示源码。
+
+`0.0.6` 同时包含 `0.0.5` 的链接与图片渲染、`0.0.3` 的结构渲染修复。`0.0.5` 与 `0.0.6` 均为本地开发版本，尚未提交、打 tag 或发布；已发布的最新 GitHub Release 仍为 `0.0.4`。`0.0.6` 发布时附件继续按 plugin 白名单上传 5 个文件，旧版 tag／附件保留。
+
 ## 0.0.4 发布（2026-12-29）
 
 `0.0.4` 为社区目录自动审核反馈的修正版：`manifest.json` 描述去掉 "Obsidian" 字样，设置页标题改用宿主 `Setting.setHeading()`；`README.md` 改为英文，中文说明移至 `README.zh-CN.md`。运行逻辑与 `0.0.3` 相同。GitHub Release 与 tag 均为 `0.0.4`；附件继续按 plugin 白名单上传，旧版 tag／附件保留。
@@ -35,6 +41,6 @@
 
 ## 正式发布
 
-社区目录条目（id 17041）已上架：`0.0.3` 自动审核未通过，`0.0.4` 修正后审核通过并已 Publish，公开页为 <https://community.obsidian.md/plugins/effie-compatible>。源码归档使用 `source` 白名单，已包含 `介绍文章.md` 与 `docs/`（含 `docs/screenshots/`、`docs/effie-comparison.md`、`docs/effie-reference.md`）；每个源码目录只包含公开工程材料，构建在无内部文件的独立树中验证。
+社区目录条目（id 17041）已上架：`0.0.3` 自动审核未通过，`0.0.4` 修正后审核通过并已 Publish，公开页为 <https://community.obsidian.md/plugins/effie-compatible>。`0.0.6` 发布后需在目录页重新送审。源码归档使用 `source` 白名单，已包含 `介绍文章.md` 与 `docs/`（含 `docs/screenshots/`、`docs/effie-comparison.md`、`docs/effie-reference.md`）；每个源码目录只包含公开工程材料，构建在无内部文件的独立树中验证。
 
 后续版本发布仍需独立解包、宿主加载、产物哈希冻结与发布授权。构建成功或本地暂存成功不等同于发布就绪。

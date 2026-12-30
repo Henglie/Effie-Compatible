@@ -10,6 +10,7 @@ import { renderComments } from './render';
 import { SlashSuggest } from './suggest';
 import { WritingAppearance } from './appearance';
 import { mixedBlockExtension } from './block-editor';
+import { richInlineExtension } from './rich-editor';
 
 export default class EffiePlugin extends Plugin {
   settings!: Settings;
@@ -57,6 +58,7 @@ export default class EffiePlugin extends Plugin {
     this.extensions.push(inputConversion(() => this.settings, () => this.options()));
     this.extensions.push(editorDecorations(() => this.settings, () => this.options(), () => { void this.appearance.sync(); }));
     this.extensions.push(mixedBlockExtension(() => this.settings, () => ({ complete: this.t('completeTask'), incomplete: this.t('incompleteTask') })));
+    this.extensions.push(richInlineExtension(() => this.settings, () => this.app));
     if (this.settings.shortcutPreset) {
       this.extensions.push(shortcutExtension(ACTIONS.filter(a => a.key && !this.settings.disabledShortcuts.includes(a.id)).map(action => ({
         key: action.key!,

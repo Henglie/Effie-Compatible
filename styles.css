@@ -179,3 +179,73 @@
 .effie-colors .cm-content .effie-comment-marker {
   color: var(--effie-comment-flag);
 }
+
+.effie-visible-syntax .cm-content a.effie-rich-link {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.effie-visible-syntax .cm-content a.effie-rich-link.is-unresolved {
+  opacity: 0.65;
+}
+
+.effie-visible-syntax .cm-content .effie-image-embed {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: bottom;
+  cursor: pointer;
+}
+
+.effie-visible-syntax .cm-content .effie-image-embed .effie-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--image-radius, 0);
+}
+
+.effie-visible-syntax .cm-content .effie-math-inline {
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.effie-visible-syntax .cm-content .effie-math-inline.is-display {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  vertical-align: middle;
+}
+
+.effie-visible-syntax .cm-content .effie-math-block {
+  display: block;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.35em;
+  cursor: pointer;
+  text-align: center;
+}
+
+.effie-visible-syntax .cm-content .effie-math-block mjx-container {
+  margin-block: 0 !important;
+}
+
+.effie-visible-syntax .cm-content .effie-table-widget {
+  display: block;
+  max-width: 100%;
+  margin-block: 0.35em;
+  overflow-x: auto;
+  cursor: pointer;
+}
+
+.effie-visible-syntax .cm-content .effie-table-widget .effie-table-body {
+  display: inline-block;
+  min-width: 0;
+  max-width: 100%;
+  cursor: default;
+}
+
+.effie-visible-syntax .cm-content .effie-table-widget table {
+  margin: 0;
+  width: auto;
+  max-width: none;
+}

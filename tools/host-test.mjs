@@ -8,6 +8,7 @@ import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { benchmarkWriting, verifyWriting } from './writing-test.mjs';
 import { verifyBlocks } from './block-test.mjs';
+import { verifyRich, verifyMathAndTables } from './rich-test.mjs';
 
 const [executable, playwrightPath, tempParent] = process.argv.slice(2);
 if (!executable || !playwrightPath || !tempParent) throw new Error('Usage: node tools/host-test.mjs <Obsidian executable> <Playwright module> <existing temp parent>');
@@ -24,8 +25,10 @@ await writeFile(path.join(plugins, 'data.json'), JSON.stringify({ language: 'en'
 await writeFile(path.join(vault, '.obsidian', 'community-plugins.json'), '["effie-compatible"]');
 await writeFile(path.join(vault, '.obsidian', 'app.json'), JSON.stringify({ livePreview: true }));
 await writeFile(path.join(vault, 'Test.md'), 'Test');
+await writeFile(path.join(vault, 'Other.md'), '# Other\n\nother note');
+await writeFile(path.join(vault, 'rich-pic.png'), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64'));
 await writeFile(path.join(profile, 'obsidian.json'), JSON.stringify({ vaults: { effietest: { path: vault, ts: Date.now(), open: true } } }));
-const child = spawn(executable, [`--user-data-dir=${profile}`, '--remote-debugging-port=0'], { stdio: 'ignore' });
+const child = spawn(executable, [`--user-data-dir=${profile}`, '--remote-debugging-port=0', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'], { stdio: 'ignore' });
 let browser;
 const results = [];
 try {
@@ -42,7 +45,7 @@ try {
   const trust = page.getByRole('button', { name: /信任仓库作者并启用插件|Trust author and enable plugins/i });
   if (await trust.count()) await trust.click();
   const errors = [];
-  page.on('pageerror', error => errors.push(String(error)));
+  page.on('pageerror', error => errors.push(error?.stack || String(error)));
   page.on('console', message => { if (message.type() === 'error') { errors.push(message.text()); console.error(message.text()); } });
   await page.evaluate(async () => {
     await app.plugins.setEnable(true);
@@ -214,6 +217,8 @@ try {
   });
   await verifyWriting({ page, reset, check, root });
   await verifyBlocks({ page, reset, check, root });
+  await verifyRich({ page, reset, check, root, vault });
+  await verifyMathAndTables({ page, reset, check, root });
   const typingPerformance = await benchmarkWriting({ page, reset });
   await reset('++live++\n\nend');
   check('Live Preview comment decoration', await page.locator('.cm-editor .effie-comment').textContent(), 'live');

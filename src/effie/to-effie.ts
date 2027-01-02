@@ -41,7 +41,15 @@ function splitCells(line: string): string[] {
   let trimmed = line.trim();
   if (trimmed.startsWith('|')) trimmed = trimmed.slice(1);
   if (trimmed.endsWith('|') && !trimmed.endsWith('\\|')) trimmed = trimmed.slice(0, -1);
-  return trimmed.split(/(?<!\\)\|/).map(cell => cell.trim().replace(/\\\|/g, '|'));
+  const cells: string[] = [];
+  let current = '';
+  for (let i = 0; i < trimmed.length; i++) {
+    if (trimmed[i] === '\\' && trimmed[i + 1] === '|') { current += '\\|'; i++; continue; }
+    if (trimmed[i] === '|') { cells.push(current.trim().replace(/\\\|/g, '|')); current = ''; continue; }
+    current += trimmed[i];
+  }
+  cells.push(current.trim().replace(/\\\|/g, '|'));
+  return cells;
 }
 
 function isDelimiter(line: string): boolean {
@@ -141,13 +149,18 @@ export async function markdownToEffie(
   };
 
   const transformSegment = async (segment: string): Promise<string> => {
-    const scan = /!\[([^\]\n]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)|!\[\[([^\[\]\n]+)\]\]|(?<!!)\[([^\]\n]+)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)|〔评论：([^〕]+)〕|==([^=\n]+)==/g;
+    const scan = /!\[([^\]\n]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)|!\[\[([^\[\]\n]+)\]\]|\[([^\]\n]+)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)|〔评论：([^〕]+)〕|==([^=\n]+)==/g;
     let out = '';
     let pos = 0;
     for (const match of segment.matchAll(scan)) {
       const index = match.index ?? 0;
       out += segment.slice(pos, index);
       const full = match[0];
+      if (match[5] !== undefined && index > 0 && segment[index - 1] === '!') {
+        out += full;
+        pos = index + full.length;
+        continue;
+      }
       if (match[1] !== undefined) {
         const alt = match[1];
         const src = match[2];

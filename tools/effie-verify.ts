@@ -1,6 +1,9 @@
 /** Independent verification of a generated .effie archive. */
 import { readFileSync } from 'node:fs';
 import { readEffie } from '../src/effie/container';
+if (typeof (globalThis as { window?: unknown }).window === 'undefined') {
+  (globalThis as { window?: unknown }).window = globalThis;
+}
 
 const target = process.argv[2];
 if (!target) throw new Error('Usage: tsx tools/effie-verify.ts <file.effie>');

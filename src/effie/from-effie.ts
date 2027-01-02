@@ -242,6 +242,19 @@ function strongBoundaries(text: string, ctx: Ctx): string {
   });
 }
 
+/** Find a run of backticks with exactly `count` characters (iOS-safe replacement for lookbehinds). */
+function findClosingTicks(text: string, from: number, count: number): number {
+  let pos = from;
+  while (pos < text.length) {
+    if (text[pos] !== '`') { pos++; continue; }
+    let end = pos;
+    while (end < text.length && text[end] === '`') end++;
+    if (end - pos === count) return pos;
+    pos = end;
+  }
+  return -1;
+}
+
 async function inline(text: string, ctx: Ctx): Promise<string> {
   if (text.includes('\ue000') || text.includes('\ue001')) throw new Error('Input contains reserved sentinel');
   const protectedParts: string[] = [];
@@ -276,9 +289,9 @@ async function inline(text: string, ctx: Ctx): Promise<string> {
     }
     if (text[i] === '`') {
       const ticks = /^`+/.exec(rest)![0];
-      const end = new RegExp('(?<!`)' + ticks + '(?!`)').exec(text.slice(i + ticks.length));
-      if (end) {
-        const stop = i + ticks.length + end.index + ticks.length;
+      const close = findClosingTicks(text, i + ticks.length, ticks.length);
+      if (close >= 0) {
+        const stop = close + ticks.length;
         const code = await replaceObjectsInCode(text.slice(i, stop), ctx);
         result.push(protect(code));
         i = stop;

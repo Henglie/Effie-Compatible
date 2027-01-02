@@ -4,6 +4,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { readEffie, writeEffie, EFFIE_PASSWORD } from '../../src/effie/container';
 
+// Node test runner has no `window`; the plugin runs in Obsidian's window context.
+if (typeof (globalThis as { window?: unknown }).window === 'undefined') {
+  (globalThis as { window?: unknown }).window = globalThis;
+}
+
 const SAMPLES = join(process.cwd(), 'Effie资料');
 const NAMES = [
   'Effie 上手指南.effie',

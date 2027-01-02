@@ -87,7 +87,7 @@ type StreamCtor = new (format: string) => {
   writable: WritableStream<Uint8Array>;
 };
 function streams(): { inflate: StreamCtor; deflate: StreamCtor } {
-  const g = globalThis as unknown as { DecompressionStream?: StreamCtor; CompressionStream?: StreamCtor };
+  const g = window as unknown as { DecompressionStream?: StreamCtor; CompressionStream?: StreamCtor };
   if (!g.DecompressionStream || !g.CompressionStream) throw new Error('Compression streams are unavailable');
   return { inflate: g.DecompressionStream, deflate: g.CompressionStream };
 }

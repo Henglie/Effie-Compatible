@@ -14,7 +14,7 @@
 
 入口：**设置 → Effie 兼容 → 写作外观**。行内符号保持可见；`---` 渲染为横线，普通及嵌套列表显示圆点，`- [ ]`／`- [x]` 变成可点击任务框，勾选只更新 Markdown 状态字符，可撤销；链接、图片、表格与公式按宿主样式渲染。提示框、代码块围栏、引用 `>`、属性、脚注定义以及引用或列表内的表格仍显示源码，阅读视图不受影响。详见 [使用说明、配色依据与限制](docs/writing-appearance.md)。
 
-`0.0.7` 新增表格单元格就地编辑、`.effie` 文档预览与 `.effie ↔ .md` 互转（含图片提取与打包）；表格、公式、链接与图片渲染以及结构渲染修复已包含在 `0.0.6`／`0.0.5`／`0.0.3`。升级保留既有设置，旧版 Release 保留。
+`0.0.8` 修复社区审核兼容问题；`0.0.7` 新增表格单元格就地编辑、`.effie` 文档预览与 `.effie ↔ .md` 互转（含图片提取与打包）；表格、公式、链接与图片渲染以及结构渲染修复已包含在 `0.0.6`／`0.0.5`／`0.0.3`。升级保留既有设置，旧版 Release 保留。
 
 ![行内保留符号，分隔线、列表与任务框正常渲染](docs/screenshots/12-mixed-markdown.png)
 
@@ -36,10 +36,10 @@
 
 ## 安装与开始使用
 
-当前版本 `0.0.7`，可从 [GitHub Releases 0.0.7](https://github.com/Henglie/Effie-Compatible/releases/tag/0.0.7) 下载；也已上架 Obsidian 社区插件市场（在「设置 → 第三方插件 → 浏览」搜索 **Effie Compatible**）。
+当前版本 `0.0.8`，可从 [GitHub Releases 0.0.8](https://github.com/Henglie/Effie-Compatible/releases/tag/0.0.8) 下载；也已上架 Obsidian 社区插件市场（在「设置 → 第三方插件 → 浏览」搜索 **Effie Compatible**）。
 
 1. 在笔记库中新建 `.obsidian/plugins/effie-compatible/`。
-2. 从 Release 0.0.7 下载 `main.js`、`manifest.json`、`styles.css` 放入该目录（`LICENSE`、`NOTICE` 一并附上）；或者从源码构建：`npm ci`，执行 `npm run stage`，把生成的 `build/effie-compatible` 整个文件夹复制到 `.obsidian/plugins/`。
+2. 从 Release 0.0.8 下载 `main.js`、`manifest.json`、`styles.css` 放入该目录（`LICENSE`、`NOTICE` 一并附上）；或者从源码构建：`npm ci`，执行 `npm run stage`，把生成的 `build/effie-compatible` 整个文件夹复制到 `.obsidian/plugins/`。
 3. 重启 Obsidian，在「设置 → 第三方插件」中启用 **Effie Compatible**。
 4. 新建笔记，输入 `::标注::`，结果保存为 `==标注==`。
 
@@ -85,6 +85,12 @@
 - 纯本地实现，不联网、不依赖 Effie 客户端；思维导图、AI、EffieSheet 和 Effie 专属导出仍不属于此插件。逐项比较见 [Effie 功能对照](docs/effie-comparison.md)。转换得到的原生 Markdown 可在停用插件后继续使用；评论停用后显示为原始 `++评论++`。
 
 ## 更新与许可
+
+`0.0.8` 更新：
+
+- 修复了审核兼容问题
+- 移除了后行断言用法
+- 改用节点克隆还原单元格
 
 `0.0.7` 更新：
 

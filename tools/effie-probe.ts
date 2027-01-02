@@ -1,6 +1,9 @@
 /** Cross-check helper: writes a synthetic .effie container for independent Python validation. */
 import { writeFileSync } from 'node:fs';
 import { writeEffie } from '../src/effie/container';
+if (typeof (globalThis as { window?: unknown }).window === 'undefined') {
+  (globalThis as { window?: unknown }).window = globalThis;
+}
 
 const target = process.argv[2];
 if (!target) throw new Error('Usage: tsx tools/effie-probe.ts <output.effie>');

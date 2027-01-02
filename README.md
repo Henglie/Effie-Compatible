@@ -14,7 +14,7 @@ Effie input syntax and optional writing shortcuts for Obsidian. Standard formatt
 
 Open **Settings → Effie Compatible → Writing appearance**. Inline markers stay visible; horizontal rules, nested list bullets and clickable task checkboxes render normally. Toggling a task changes only its Markdown status character and is undoable. Reading view is unchanged. Callouts, fenced code blocks, blockquote markers, frontmatter, footnote definitions and tables inside quotes or lists still show source. Original pale markers and strikethrough colors have low contrast; use the host theme for higher readability. See the [appearance guide (Chinese)](docs/writing-appearance.md).
 
-`0.0.7` adds in-place table cell editing, `.effie` document preview and `.effie ↔ .md` conversion with image extraction/packing. Table, math, link and image rendering plus structural-rendering fixes were added in `0.0.6`/`0.0.5`/`0.0.3`. Upgrading preserves existing settings and earlier releases remain available.
+`0.0.8` fixes community-review compatibility issues in `0.0.7`, which added in-place table cell editing, `.effie` document preview and `.effie ↔ .md` conversion with image extraction/packing. Table, math, link and image rendering plus structural-rendering fixes were added in `0.0.6`/`0.0.5`/`0.0.3`. Upgrading preserves existing settings and earlier releases remain available.
 
 ![Visible inline Markdown with rendered rules, lists and task controls](docs/screenshots/12-mixed-markdown.png)
 
@@ -36,10 +36,10 @@ The Effie shortcut preset in settings (on by default, each binding or the whole 
 
 ## Install and try
 
-Version `0.0.7` is available from [GitHub Releases 0.0.7](https://github.com/Henglie/Effie-Compatible/releases/tag/0.0.7). It is also listed in the Obsidian community plugin directory (search **Effie Compatible** in Settings → Community plugins → Browse).
+Version `0.0.8` is available from [GitHub Releases 0.0.8](https://github.com/Henglie/Effie-Compatible/releases/tag/0.0.8). It is also listed in the Obsidian community plugin directory (search **Effie Compatible** in Settings → Community plugins → Browse).
 
 1. Create `<vault>/.obsidian/plugins/effie-compatible/`.
-2. Download `main.js`, `manifest.json` and `styles.css` from Release 0.0.7 into that folder (`LICENSE` and `NOTICE` are included too). Or build from source with `npm ci` and `npm run stage`, then copy the generated `build/effie-compatible` folder into `.obsidian/plugins/`.
+2. Download `main.js`, `manifest.json` and `styles.css` from Release 0.0.8 into that folder (`LICENSE` and `NOTICE` are included too). Or build from source with `npm ci` and `npm run stage`, then copy the generated `build/effie-compatible` folder into `.obsidian/plugins/`.
 3. Restart Obsidian and enable **Effie Compatible** under Settings → Community plugins.
 4. Type `::highlight::` in a new note. It is saved as `==highlight==`.
 
@@ -74,7 +74,7 @@ Targets the CodeMirror 6 editor in Obsidian 1.5.0+. See [development notes](CONT
 
 ## Changes and license
 
-`0.0.7` adds in-place table cell editing, `.effie` preview and `.effie ↔ .md` conversion; `0.0.6` added table and math rendering in visible-Markdown mode; `0.0.5` added links, wikilinks, autolinks, images and image embeds with right-click (or Alt+click) source editing. Earlier releases remain available. See [CHANGELOG.md](CHANGELOG.md).
+`0.0.8` fixes review compatibility; `0.0.7` adds in-place table cell editing, `.effie` preview and `.effie ↔ .md` conversion; `0.0.6` added table and math rendering in visible-Markdown mode; `0.0.5` added links, wikilinks, autolinks, images and image embeds with right-click (or Alt+click) source editing. Earlier releases remain available. See [CHANGELOG.md](CHANGELOG.md).
 
 Copyright 2026 Henglie. Licensed under [Apache-2.0](LICENSE); third-party licenses are in [NOTICE](NOTICE). This is an independent compatibility plugin and is not affiliated with Effie.
 

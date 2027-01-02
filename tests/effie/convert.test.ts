@@ -6,6 +6,10 @@ import { readEffie } from '../../src/effie/container';
 import { effieToMarkdown } from '../../src/effie/from-effie';
 import { markdownToEffie } from '../../src/effie/to-effie';
 
+if (typeof (globalThis as { window?: unknown }).window === 'undefined') {
+  (globalThis as { window?: unknown }).window = globalThis;
+}
+
 const SAMPLES = join(process.cwd(), 'Effie资料');
 
 test('converts bundled Effie samples to native Markdown', async () => {

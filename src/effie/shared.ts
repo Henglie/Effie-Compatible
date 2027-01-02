@@ -61,7 +61,7 @@ async function pipeStream(data: Uint8Array, ctor: StreamCtor, format: string): P
 }
 
 function streamCtors(): { inflate: StreamCtor; deflate: StreamCtor } {
-  const g = globalThis as unknown as { DecompressionStream?: StreamCtor; CompressionStream?: StreamCtor };
+  const g = window as unknown as { DecompressionStream?: StreamCtor; CompressionStream?: StreamCtor };
   if (!g.DecompressionStream || !g.CompressionStream) throw new Error('Compression streams are unavailable');
   return { inflate: g.DecompressionStream, deflate: g.CompressionStream };
 }

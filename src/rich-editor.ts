@@ -160,7 +160,7 @@ class TableWidget extends WidgetType {
   private editing: HTMLElement | null = null;
   private editRange: Span | null = null;
   private editOriginal = '';
-  private editHTML = '';
+  private editNodes: Node[] = [];
   private finished = false;
   private wrapper: HTMLElement | null = null;
   private view: EditorView | null = null;
@@ -185,7 +185,9 @@ class TableWidget extends WidgetType {
     return { el: cell, row, col };
   }
   private restoreHTML(editor: HTMLElement | null = this.editing): void {
-    if (editor?.parentElement) editor.parentElement.innerHTML = this.editHTML;
+    if (editor?.parentElement && this.editNodes.length) {
+      editor.parentElement.replaceChildren(...this.editNodes.map(node => node.cloneNode(true)));
+    }
   }
   private commit(view: EditorView, moveTo?: { row: number; col: number }): boolean {
     if (!this.editing || !this.editRange) return false;
@@ -237,7 +239,7 @@ class TableWidget extends WidgetType {
     catch { this.editing.setAttribute('contenteditable', 'true'); }
     this.editRange = range;
     this.editOriginal = raw;
-    this.editHTML = cell.innerHTML;
+    this.editNodes = Array.from(cell.childNodes, node => node.cloneNode(true));
     this.finished = false;
     cell.textContent = '';
     cell.appendChild(this.editing);
@@ -301,7 +303,7 @@ class TableWidget extends WidgetType {
     if (resume) pendingCellEdit = null;
     void MarkdownRenderer.render(this.app, this.table.source, body, this.sourcePath, component)
       .then(() => {
-        finishRenderMath();
+        void finishRenderMath();
         if (resume) {
           const cell = wrapper.querySelectorAll('tr')[resume.row]?.querySelectorAll('th, td')[resume.col] as HTMLTableCellElement | undefined;
           if (cell) this.enterEdit(view, cell, resume.row, resume.col, resume.selectAll);

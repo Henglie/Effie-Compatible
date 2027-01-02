@@ -18,7 +18,8 @@ export async function verifyRich({ page, reset, check, root }) {
     return {
       lines: [...cm.contentDOM.querySelectorAll('.cm-line')].map(line => line.textContent),
       links: q('a.effie-rich-link').map(a => ({ text: a.textContent, internal: a.classList.contains('internal-link'), external: a.classList.contains('external-link'), unresolved: a.classList.contains('is-unresolved'), href: a.getAttribute('href'), title: a.title })),
-      images: q('.effie-image-embed img.effie-image').map(image => ({ alt: image.alt, src: image.getAttribute('src'), natural: image.naturalWidth, width: Math.round(image.getBoundingClientRect().width), display: getComputedStyle(image).display }))
+      images: q('.effie-image-embed img.effie-image').map(image => ({ alt: image.alt, src: image.getAttribute('src'), natural: image.naturalWidth, width: Math.round(image.getBoundingClientRect().width), display: getComputedStyle(image).display })),
+      cursor: app.workspace.activeLeaf.view.editor.posToOffset(app.workspace.activeLeaf.view.editor.getCursor())
     };
   });
   const doc = '# 链接与图片\n\n外部 [外部链接](https://example.com "提示") 与内部 [内部](Other.md) 以及 [[Other|别名链接]]、[[Other]] 和 [[不存在]]。\n\n自动 <https://example.org> 与 https://bare.example/path。\n\n![示例图片](rich-pic.png)\n\n![[rich-pic.png]]\n\n![[rich-pic.png|60]]\n\n![缺失](missing.png)\n\n`[代码](https://example.com) ![[rich-pic.png]]`\n\nend';
@@ -74,17 +75,30 @@ export async function verifyRich({ page, reset, check, root }) {
   await page.evaluate(() => { const editor = app.workspace.activeLeaf.view.editor; editor.setCursor(editor.offsetToPos(editor.getValue().length)); });
   await sleep(200);
 
-  // Clicking a rendered link or wikilink opens the note.
+  // A plain click edits the link source instead of navigating.
   await page.locator('a.effie-rich-link', { hasText: '内部' }).first().click();
+  await sleep(300);
+  const linkEdit = await state();
+  check('clicking an internal link reveals its source without navigating', [
+    await page.evaluate(() => app.workspace.getActiveFile()?.path),
+    linkEdit.lines[2].includes('[内部](Other.md)'),
+    linkEdit.links.length
+  ], ['Test.md', true, 6]);
+  check('clicking a link places the caret on that link', linkEdit.cursor, doc.indexOf('[内部](Other.md)'));
+  await page.evaluate(() => { const editor = app.workspace.activeLeaf.view.editor; editor.setCursor(editor.offsetToPos(editor.getValue().length)); });
+  await sleep(200);
+
+  // Ctrl+click follows the link.
+  await page.locator('a.effie-rich-link', { hasText: '内部' }).first().click({ modifiers: ['Control'] });
   await sleep(700);
-  check('clicking an internal link opens its note', await page.evaluate(() => app.workspace.getActiveFile()?.path), 'Other.md');
-  await page.evaluate(async () => { await app.workspace.getLeaf(false).openFile(app.vault.getAbstractFileByPath('Test.md')); });
+  check('Ctrl+clicking an internal link opens its note', await page.evaluate(() => app.workspace.getActiveFile()?.path), 'Other.md');
+  await page.evaluate(async () => { app.workspace.activeLeaf.detach(); });
+  await sleep(500);
+  await page.locator('a.effie-rich-link', { hasText: '别名链接' }).first().click({ modifiers: ['Control'] });
   await sleep(700);
-  await page.locator('a.effie-rich-link', { hasText: '别名链接' }).first().click();
-  await sleep(700);
-  check('clicking a wikilink alias opens its note', await page.evaluate(() => app.workspace.getActiveFile()?.path), 'Other.md');
-  await page.evaluate(async () => { await app.workspace.getLeaf(false).openFile(app.vault.getAbstractFileByPath('Test.md')); });
-  await sleep(700);
+  check('Ctrl+clicking a wikilink alias opens its note', await page.evaluate(() => app.workspace.getActiveFile()?.path), 'Other.md');
+  await page.evaluate(async () => { app.workspace.activeLeaf.detach(); });
+  await sleep(500);
 
   // Right-click on an image reveals the raw embed.
   await page.locator('.effie-image-embed').first().click({ button: 'right', force: true });
@@ -214,46 +228,29 @@ export async function verifyMathAndTables({ page, reset, check, root }) {
   await moveToEnd();
   check('moving the caret away restores the inline math widget', (await state()).inlineMath.length, 1);
 
-  // Clicking a table cell keeps the rendered table and edits that cell in place.
+  // Clicking a table cell reveals the native Markdown source and places the caret on that cell.
   await page.locator('.effie-table-widget tbody td', { hasText: '粗' }).first().click();
   await sleep(300);
   const tableClick = await state();
-  const cellEditor = await page.evaluate(() => document.querySelector('.effie-table-cell-editor')?.textContent ?? null);
-  check('clicking a table cell keeps the table rendered', [tableClick.tables.length, tableClick.lines.includes('| 列 A | 列 B | 列 C |')], [1, false]);
-  check('clicking a table cell opens an in-place cell editor', cellEditor, '**粗**');
-  await page.locator('.effie-table-cell-editor').fill('**粗体**');
-  await page.locator('.effie-table-cell-editor').press('Enter');
-  await sleep(300);
-  const tableEdited = await state();
-  const editedDoc = doc.replace('| 1 | **粗** | `代码` |', '| 1 | **粗体** | `代码` |');
-  check('editing a cell writes back its Markdown keeping the table rendered',
-    [tableEdited.tables.length, await text(), tableEdited.tables[0].rows[0][1]],
-    [1, editedDoc, '粗体']);
-
-  // Escape cancels without revealing the source, and re-clicking the active cell keeps typing.
-  await page.locator('.effie-table-widget tbody td', { hasText: '粗体' }).first().click();
-  await page.locator('.effie-table-cell-editor').fill('临时改动');
-  await page.locator('.effie-table-cell-editor').press('Escape');
+  check('clicking a table cell reveals the native Markdown table source',
+    [tableClick.tables.length, tableClick.lines.includes('| 列 A | 列 B | 列 C |'), await page.evaluate(() => app.workspace.activeLeaf.view.editor.cm.hasFocus)],
+    [0, true, true]);
+  check('clicking a table cell places the caret on that cell', tableClick.cursor, doc.indexOf('**粗**'));
+  // Native source editing works like any Obsidian table: typing at the caret edits the cell.
+  await page.keyboard.type('新');
   await sleep(250);
-  const escaped = await state();
-  check('Escape cancels cell editing while keeping the table rendered',
-    [escaped.tables.length, await text(), escaped.tables[0].rows[0][1]], [1, editedDoc, '粗体']);
-  await page.locator('.effie-table-widget tbody td', { hasText: '粗体' }).first().click();
-  await page.locator('.effie-table-cell-editor').fill('**未提交**');
-  await page.locator('.effie-table-cell-editor').first().click();
-  await sleep(120);
-  check('re-clicking the active cell keeps in-progress text',
-    await page.locator('.effie-table-cell-editor').textContent(), '**未提交**');
-  await page.locator('.effie-table-cell-editor').press('Escape');
-  await sleep(120);
+  const editedDoc = doc.replace('| 1 | **粗** | `代码` |', '| 1 | 新**粗** | `代码` |');
+  check('typing at the revealed cell edits the Markdown table source', await text(), editedDoc);
   await moveToEnd();
   await page.waitForSelector('.effie-table-widget table', { timeout: 5000 });
+  const tableEdited = await state();
+  check('the edited table renders again after leaving the source', [tableEdited.tables.length, tableEdited.tables[0].rows[0][1]], [1, '新粗']);
 
   // Right-clicking another cell reveals the source at that cell.
   await page.locator('.effie-table-widget tbody td', { hasText: /^3$/ }).first().click({ button: 'right' });
   await sleep(300);
   const tableRight = await state();
-  check('right-clicking a table cell reveals and focuses its source', [tableRight.tables.length, tableRight.cursor, await page.evaluate(() => app.workspace.activeLeaf.view.editor.cm.hasFocus)], [0, (await text()).indexOf('| 3 |') + 2, true]);
+  check('right-clicking a table cell reveals and focuses its source', [tableRight.tables.length, tableRight.cursor, await page.evaluate(() => app.workspace.activeLeaf.view.editor.cm.hasFocus)], [0, editedDoc.indexOf('| 3 |') + 2, true]);
   await moveToEnd();
   await page.waitForSelector('.effie-table-widget table', { timeout: 5000 });
 

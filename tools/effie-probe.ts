@@ -12,7 +12,7 @@ const bytes = await writeEffie([
   { content: '# 标题\n\n::标注:: 与 ![img:pic.png?图片.png?120x80]', folder: '', folderName: '' },
   { content: large, folder: '2', folderName: '资料' }
 ], new Map([
-  ['pic.png', Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3, 4])],
+  ['pic.png', Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64'))],
   ['large.bin', Uint8Array.from({ length: 30000 }, (_, i) => i & 0xff)]
 ]));
 writeFileSync(target, bytes);

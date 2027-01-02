@@ -120,3 +120,24 @@ test('does not double-encode image URLs with spaces and keeps backticks in code'
   const round = await effieToMarkdown(back.content, new Map(), { notePath: '测试.md', attachmentDir: '_attachments' });
   assert.equal(round.markdown, md);
 });
+
+test('reuses archived media names and avoids collisions with new images', async () => {
+  const oldBytes = Uint8Array.from([1, 2, 3]);
+  const newBytes = Uint8Array.from([4, 5, 6]);
+  const archived = new Map([['pic.png', oldBytes]]);
+  const reused = await markdownToEffie('![图](media/pic.png)', {
+    existingAssets: archived,
+    resolveImage: src => src === 'media/pic.png'
+      ? { name: 'pic.png', displayName: '图.png', data: oldBytes } : null
+  });
+  assert.equal(reused.assets.length, 0);
+  assert.ok(reused.content.includes('![img:pic.png?图.png]'));
+  const collision = await markdownToEffie('![新图](media/pic.png)', {
+    existingAssets: archived,
+    resolveImage: src => src === 'media/pic.png'
+      ? { name: 'pic.png', displayName: '新图.png', data: newBytes } : null
+  });
+  assert.equal(collision.assets.length, 1);
+  assert.equal(collision.assets[0].name, 'pic-2.png');
+  assert.ok(collision.content.includes('![img:pic-2.png?新图.png]'));
+});

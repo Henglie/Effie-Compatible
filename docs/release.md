@@ -2,6 +2,12 @@
 
 文件选择的权威来源是根目录 `release-files.json`，不递归打包工作区。
 
+## 0.0.9 发布（2027-01-03）
+
+`0.0.9` 按恒烈反馈修正三项交互：表格不再使用自绘单元格编辑浮层，点击或右键任一单元格直接回到黑曜石原生 Markdown 表格源码并把光标放到该单元格；链接改为左键默认回到源码编辑（右键、`Alt+左键` 同样），仅 `Ctrl`／`Cmd+左键` 才打开或跳转；库内 `.effie` 由只读预览改为可编辑 Markdown 视图（内嵌 `media/` 图片 Blob 预览、页眉「保存」与「转换为 Markdown」、多文稿下拉切换），停止输入约 0.9 秒自动写回 `.effie`、`Ctrl+S` 立即保存，未修改文稿与全部 `media/` 资源原样保留，`.md → .effie` 导出的文件可再打开编辑并转回 Markdown，已有图片复用原名、新图片避免重名覆盖。
+
+验证：`npm run check` **85 项单测 PASS**；真实 Obsidian 1.13.7 隔离宿主 **155 项 PASS、0 errors**（报告 `C://Users//Administrator//AppData//Local//Temp//effie-host-Ywmbwt//report.json`，`pluginVersion` 0.0.9）。产物 `build/effie-compatible/` 5 文件：`main.js` `497770f3e0ef476271f8a3d63011f5bebf60c2aa4e21dc8f36db2e8f185ea3e3`、`manifest.json` `e0d56359ceb76c892b373780d69a1f136e308187b9748b3de4d77026ebf1ccbd`、`styles.css` `5a954f27aeb982b2cea7031bbb6d03a36c938ad638615c0354de788c78730618`、`LICENSE`、`NOTICE`。
+
 ## 0.0.8 发布（2027-01-02）
 
 `0.0.7` 加入表格单元格就地编辑（左键保持表格外观编辑，`Enter`／`Tab`／`Esc` 提交、切换与取消，右键或 `Alt+左键` 回源码改结构）、库内 `.effie` 只读预览及 `.effie ↔ .md` 双向转换（NC/ZIP + ZipCrypto + SQLite `sheet` 表纯本地实现；图片按内容哈希提取到附件目录或打包回 `media/`）。`0.0.8` 为社区目录自动审核反馈修正版：移除新增代码中的后行断言，改用节点克隆恢复单元格渲染，`window` 替代 `globalThis`。

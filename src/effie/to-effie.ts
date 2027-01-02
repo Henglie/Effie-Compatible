@@ -10,6 +10,8 @@ export interface ImageResolution {
 
 export interface MarkdownToEffieOptions {
   resolveImage: (src: string, alt: string) => ImageResolution | null | Promise<ImageResolution | null>;
+  /** Media already stored in the archive: identical bytes reuse their name, different bytes never collide. */
+  existingAssets?: Map<string, Uint8Array>;
 }
 
 export interface MarkdownToEffieResult {
@@ -103,6 +105,9 @@ export async function markdownToEffie(
 ): Promise<MarkdownToEffieResult> {
   const assets: AssetRecord[] = [];
   const usedNames = new Set<string>();
+  const archived = options.existingAssets ?? new Map<string, Uint8Array>();
+  const sameBytes = (a: Uint8Array, b: Uint8Array): boolean =>
+    a.length === b.length && a.every((byte, index) => byte === b[index]);
   const warnings: string[] = [];
   const text = markdown.replace(/\r\n?/g, '\n');
   const lines = text.split('\n');
@@ -110,14 +115,19 @@ export async function markdownToEffie(
   let i = 0;
 
   const reserveName = (suggested: string, data: Uint8Array): string | null => {
+    for (const [archivedName, archivedData] of archived) {
+      if (sameBytes(archivedData, data)) return archivedName;
+    }
+    const existing = assets.find(asset => sameBytes(asset.data, data));
+    if (existing) return existing.name;
     let name = safeComponent(suggested);
     if (name.includes('?') || name.includes('/')) name = 'image.png';
     if (!name) name = 'image.png';
-    const existing = assets.find(asset => asset.data.length === data.length && asset.data.every((b, k) => b === data[k]));
-    if (existing) return existing.name;
     let candidate = name;
     let suffix = 2;
-    while (usedNames.has(candidate.toLowerCase())) {
+    const clashes = (value: string) => usedNames.has(value.toLowerCase())
+      || [...archived.keys()].some(key => key.toLowerCase() === value.toLowerCase());
+    while (clashes(candidate)) {
       const dot = name.lastIndexOf('.');
       candidate = dot > 0 ? `${name.slice(0, dot)}-${suffix}${name.slice(dot)}` : `${name}-${suffix}`;
       suffix++;

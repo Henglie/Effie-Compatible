@@ -181,7 +181,7 @@
 }
 
 .effie-visible-syntax .cm-content a.effie-rich-link {
-  cursor: pointer;
+  cursor: text;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -250,16 +250,6 @@
   max-width: none;
 }
 
-.effie-visible-syntax .cm-content .effie-table-cell-editor {
-  display: inline-block;
-  min-width: 1em;
-  cursor: text;
-  white-space: pre-wrap;
-  outline: 1px solid var(--interactive-accent);
-  outline-offset: 1px;
-  border-radius: 2px;
-}
-
 .effie-document-view {
   padding: var(--fileview-padding, 1rem 2rem);
   overflow-y: auto;
@@ -283,8 +273,52 @@
   margin-block-start: 0.65em;
 }
 
+.effie-document-status {
+  color: var(--text-muted);
+  font-size: var(--font-smallest);
+}
+
 .effie-document-warnings {
   white-space: pre-wrap;
   color: var(--text-warning);
   font-size: var(--font-smallest);
+}
+
+.effie-document-editor {
+  display: block;
+}
+
+.effie-document-editor .cm-editor {
+  height: auto;
+  background: transparent;
+  color: var(--text-normal);
+}
+
+.effie-document-editor .cm-editor.cm-focused {
+  outline: none;
+}
+
+.effie-document-editor .cm-scroller {
+  overflow: visible;
+  font-family: var(--font-text);
+  line-height: var(--line-height-normal, 1.6);
+}
+
+.effie-document-editor .cm-content {
+  padding-block: 0.35em;
+  caret-color: var(--text-normal);
+}
+
+.effie-editor-image {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: bottom;
+  cursor: pointer;
+}
+
+.effie-editor-image img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--image-radius, 0);
 }

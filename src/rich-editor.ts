@@ -2,7 +2,6 @@ import { Component, MarkdownRenderer, editorInfoField, editorLivePreviewField, f
 import { StateEffect, StateField, type EditorState, type Extension, type Range } from '@codemirror/state';
 import { Decoration, EditorView, ViewPlugin, WidgetType, type DecorationSet, type ViewUpdate } from '@codemirror/view';
 import { richBlocks, richSpans, type RichBlock, type RichSpan, type RichTable } from './rich';
-import type { Span } from './syntax';
 
 const IMAGE_EXT = /\.(?:png|jpe?g|gif|webp|svg|bmp|avif)$/i;
 const EXTERNAL = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
@@ -81,8 +80,8 @@ class LinkWidget extends WidgetType {
     anchor.addEventListener('click', event => {
       event.preventDefault();
       event.stopPropagation();
-      if (event.altKey) { reveal(view, this.from); return; }
-      this.open(event, view);
+      if (event.ctrlKey || event.metaKey) this.open(event, view);
+      else reveal(view, this.from);
     });
     anchor.addEventListener('contextmenu', event => {
       event.preventDefault();
@@ -141,156 +140,25 @@ class MathWidget extends WidgetType {
 }
 
 const tableComponents = new WeakMap<HTMLElement, Component>();
-interface PendingCellEdit { view: EditorView; sourcePath: string; from: number; row: number; col: number; selectAll: boolean }
-let pendingCellEdit: PendingCellEdit | null = null;
-
-/** Keep a table cell's Markdown source valid as a single pipe-table cell. */
-function cellText(value: string): string {
-  let out = '';
-  for (let i = 0; i < value.length; i++) {
-    const ch = value[i];
-    if (ch === '\r' || ch === '\n') out += ' ';
-    else if (ch === '|' && (i === 0 || value[i - 1] !== '\\')) out += '\\|';
-    else out += ch;
-  }
-  return out.trim();
-}
 
 class TableWidget extends WidgetType {
-  private editing: HTMLElement | null = null;
-  private editRange: Span | null = null;
-  private editOriginal = '';
-  private editNodes: Node[] = [];
-  private finished = false;
-  private wrapper: HTMLElement | null = null;
-  private view: EditorView | null = null;
   constructor(private app: App, private sourcePath: string, private table: RichTable) { super(); }
   eq(other: TableWidget): boolean {
     return this.table.from === other.table.from && this.table.source === other.table.source && this.sourcePath === other.sourcePath;
   }
   private locate(target: EventTarget | null): number {
-    const hit = this.cellAt(target);
-    return hit ? this.table.rows[hit.row].cells[hit.col].from : this.table.from;
-  }
-  private cellAt(target: EventTarget | null): { el: HTMLTableCellElement; row: number; col: number } | null {
     const element = target instanceof Element ? target : null;
     const cell = element?.closest('th, td') as HTMLTableCellElement | null;
-    if (!cell) return null;
+    if (!cell) return this.table.from;
     const rowEl = cell.closest('tr');
     const tableEl = cell.closest('table');
     const row = rowEl && tableEl ? Array.from(tableEl.querySelectorAll('tr')).indexOf(rowEl) : -1;
-    if (row < 0 || row >= this.table.rows.length) return null;
-    const col = cell.cellIndex;
-    if (col < 0 || col >= this.table.rows[row].cells.length) return null;
-    return { el: cell, row, col };
-  }
-  private restoreHTML(editor: HTMLElement | null = this.editing): void {
-    if (editor?.parentElement && this.editNodes.length) {
-      editor.parentElement.replaceChildren(...this.editNodes.map(node => node.cloneNode(true)));
-    }
-  }
-  private commit(view: EditorView, moveTo?: { row: number; col: number }): boolean {
-    if (!this.editing || !this.editRange) return false;
-    const editor = this.editing;
-    const range = this.editRange;
-    const original = this.editOriginal;
-    this.editing = null;
-    this.editRange = null;
-    this.finished = true;
-    const value = cellText(editor.textContent ?? '');
-    if (value !== original) {
-      pendingCellEdit = moveTo ? { view, sourcePath: this.sourcePath, from: this.table.from, row: moveTo.row, col: moveTo.col, selectAll: false } : null;
-      view.dispatch({ changes: { from: range.from, to: range.to, insert: value } });
-      return true;
-    } else if (moveTo) {
-      this.restoreHTML(editor);
-      const cell = this.wrapper?.querySelectorAll('tr')[moveTo.row]?.querySelectorAll('th, td')[moveTo.col] as HTMLTableCellElement | undefined;
-      if (cell) this.enterEdit(view, cell, moveTo.row, moveTo.col);
-    } else {
-      this.restoreHTML(editor);
-    }
-    return false;
-  }
-  private cancel(): void {
-    const editor = this.editing;
-    this.editing = null;
-    this.editRange = null;
-    this.finished = true;
-    this.restoreHTML(editor);
-  }
-  private enterEdit(view: EditorView, cell: HTMLTableCellElement, row: number, col: number, selectAll = false): void {
-    if (this.editing?.parentElement === cell) return;
-    const range = this.table.rows[row]?.cells[col];
-    if (!range) return;
-    if (this.editing) {
-      const changed = this.commit(view);
-      if (changed) {
-        pendingCellEdit = { view, sourcePath: this.sourcePath, from: this.table.from, row, col, selectAll };
-        return;
-      }
-    }
-    this.view = view;
-    const doc = view.dom.ownerDocument;
-    const raw = view.state.doc.sliceString(range.from, range.to);
-    this.editing = doc.createElement('span');
-    this.editing.className = 'effie-table-cell-editor';
-    this.editing.textContent = raw;
-    try { (this.editing as HTMLElement & { contentEditable: string }).contentEditable = 'plaintext-only'; }
-    catch { this.editing.setAttribute('contenteditable', 'true'); }
-    this.editRange = range;
-    this.editOriginal = raw;
-    this.editNodes = Array.from(cell.childNodes, node => node.cloneNode(true));
-    this.finished = false;
-    cell.textContent = '';
-    cell.appendChild(this.editing);
-    const editor = this.editing;
-    editor.addEventListener('keydown', event => {
-      event.stopPropagation();
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        this.cancel();
-      } else if (event.key === 'Enter' && !event.shiftKey) {
-        event.preventDefault();
-        const next = (row + 1 < this.table.rows.length && col < this.table.rows[row + 1].cells.length)
-          ? { row: row + 1, col } : undefined;
-        this.commit(view, next);
-      } else if (event.key === 'Tab') {
-        event.preventDefault();
-        const count = this.table.rows[row].cells.length;
-        const next = event.shiftKey
-          ? (col > 0 ? { row, col: col - 1 } : (row > 0 ? { row: row - 1, col: this.table.rows[row - 1].cells.length - 1 } : undefined))
-          : (col + 1 < count ? { row, col: col + 1 } : (row + 1 < this.table.rows.length ? { row: row + 1, col: 0 } : undefined));
-        this.commit(view, next);
-      }
-    });
-    editor.addEventListener('paste', event => {
-      event.preventDefault();
-      event.stopPropagation();
-      const text = (event.clipboardData?.getData('text/plain') ?? '').replace(/[\r\n]+/g, ' ');
-      const selection = doc.defaultView?.getSelection();
-      if (!selection || !selection.rangeCount) return;
-      const rangeObj = selection.getRangeAt(0);
-      rangeObj.deleteContents();
-      const node = doc.createTextNode(text);
-      rangeObj.insertNode(node);
-      selection.collapseToEnd();
-    });
-    editor.addEventListener('blur', () => { if (this.editing === editor && !this.finished) this.commit(view); });
-    editor.focus();
-    const selection = doc.defaultView?.getSelection();
-    if (selection && editor.firstChild) {
-      const caret = doc.createRange();
-      if (selectAll) caret.selectNodeContents(editor);
-      else caret.setStart(editor.firstChild, (editor.firstChild.textContent ?? '').length);
-      caret.collapse(!selectAll);
-      selection.removeAllRanges();
-      selection.addRange(caret);
-    }
+    const range = row >= 0 ? this.table.rows[row]?.cells[cell.cellIndex] : undefined;
+    return range?.from ?? this.table.rows[row]?.from ?? this.table.from;
   }
   toDOM(view: EditorView): HTMLElement {
     const doc = view.dom.ownerDocument;
     const wrapper = doc.createElement('div');
-    this.wrapper = wrapper;
     wrapper.className = 'effie-table-widget';
     const body = doc.createElement('div');
     body.className = 'effie-table-body markdown-rendered';
@@ -298,17 +166,8 @@ class TableWidget extends WidgetType {
     const component = new Component();
     component.load();
     tableComponents.set(wrapper, component);
-    const pending = pendingCellEdit;
-    const resume = pending && pending.view === view && pending.sourcePath === this.sourcePath && pending.from === this.table.from ? pending : null;
-    if (resume) pendingCellEdit = null;
     void MarkdownRenderer.render(this.app, this.table.source, body, this.sourcePath, component)
-      .then(() => {
-        void finishRenderMath();
-        if (resume) {
-          const cell = wrapper.querySelectorAll('tr')[resume.row]?.querySelectorAll('th, td')[resume.col] as HTMLTableCellElement | undefined;
-          if (cell) this.enterEdit(view, cell, resume.row, resume.col, resume.selectAll);
-        }
-      })
+      .then(() => { void finishRenderMath(); })
       .catch(() => { /* the widget may be destroyed while rendering */ });
     wrapper.addEventListener('mousedown', event => {
       if (event.button !== 0 && event.button !== 2) return;
@@ -318,7 +177,7 @@ class TableWidget extends WidgetType {
     wrapper.addEventListener('click', event => {
       const target = event.target instanceof Element ? event.target : null;
       const anchor = target?.closest('a');
-      if (anchor) {
+      if (anchor && (event.ctrlKey || event.metaKey)) {
         event.preventDefault();
         event.stopPropagation();
         const href = anchor.getAttribute('data-href') ?? anchor.getAttribute('href') ?? '';
@@ -326,7 +185,7 @@ class TableWidget extends WidgetType {
         if (anchor.classList.contains('internal-link')) {
           const info = view.state.field(editorInfoField, false);
           const app = info?.app ?? this.app;
-          void app.workspace.openLinkText(href, info?.file?.path ?? this.sourcePath, event.ctrlKey || event.metaKey ? 'tab' : false);
+          void app.workspace.openLinkText(href, info?.file?.path ?? this.sourcePath, 'tab');
         } else if (/^(?:https?:|mailto:)/i.test(href)) {
           window.open(href, '_blank');
         }
@@ -334,32 +193,16 @@ class TableWidget extends WidgetType {
       }
       event.preventDefault();
       event.stopPropagation();
-      if (event.altKey) { reveal(view, this.locate(event.target)); return; }
-      const hit = this.cellAt(event.target);
-      if (hit) this.enterEdit(view, hit.el, hit.row, hit.col);
+      reveal(view, this.locate(event.target));
     });
     wrapper.addEventListener('contextmenu', event => {
       event.preventDefault();
       event.stopPropagation();
-      if (this.editing) this.commit(view);
       reveal(view, this.locate(event.target));
     });
     return wrapper;
   }
   destroy(dom: HTMLElement): void {
-    if (this.editing && this.view && this.editRange) {
-      const view = this.view;
-      const range = this.editRange;
-      const value = cellText(this.editing.textContent ?? '');
-      const original = this.editOriginal;
-      this.editing = null;
-      this.editRange = null;
-      this.finished = true;
-      if (value !== original && range.to <= view.state.doc.length
-        && view.state.doc.sliceString(range.from, range.to) === original) {
-        queueMicrotask(() => view.dispatch({ changes: { from: range.from, to: range.to, insert: value } }));
-      }
-    }
     tableComponents.get(dom)?.unload();
     tableComponents.delete(dom);
   }

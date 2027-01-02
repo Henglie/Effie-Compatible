@@ -1,0 +1,15 @@
+/** Independent verification of a generated .effie archive. */
+import { readFileSync } from 'node:fs';
+import { readEffie } from '../src/effie/container';
+
+const target = process.argv[2];
+if (!target) throw new Error('Usage: tsx tools/effie-verify.ts <file.effie>');
+const doc = await readEffie(new Uint8Array(readFileSync(target)));
+console.log(JSON.stringify({
+  sheets: doc.sheets.length,
+  lengths: doc.sheets.map(sheet => sheet.content.length),
+  hasImage: doc.sheets.some(sheet => sheet.content.includes('![img:')),
+  hasTable: doc.sheets.some(sheet => sheet.content.includes('![tbl:')),
+  assets: [...doc.assets.keys()].sort(),
+  warnings: doc.warnings
+}));

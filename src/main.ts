@@ -11,6 +11,7 @@ import { SlashSuggest } from './suggest';
 import { WritingAppearance } from './appearance';
 import { mixedBlockExtension } from './block-editor';
 import { richInlineExtension } from './rich-editor';
+import { EffieFileConverter } from './effie-vault';
 
 export default class EffiePlugin extends Plugin {
   settings!: Settings;
@@ -18,6 +19,7 @@ export default class EffiePlugin extends Plugin {
   private localizedCommands: { command: Command; label: MessageKey }[] = [];
   private slashSuggest!: SlashSuggest;
   private appearance!: WritingAppearance;
+  effie!: EffieFileConverter;
   get t(): (key: MessageKey) => string { return translator(this.settings.language); }
 
   async onload(): Promise<void> {
@@ -40,6 +42,16 @@ export default class EffiePlugin extends Plugin {
     } }), label: 'toggleVisibleSyntax' });
     this.localizedCommands.push({ command: this.addCommand({ id: 'convert-selection', name: this.t('convertSelection'), editorCallback: editor => this.convertSelection(editor) }), label: 'convertSelection' });
     this.localizedCommands.push({ command: this.addCommand({ id: 'help', name: this.t('help'), callback: () => this.showHelp() }), label: 'help' });
+    this.effie = new EffieFileConverter(this);
+    this.effie.register();
+    this.localizedCommands.push({ command: this.addCommand({
+      id: 'effie-to-markdown', name: this.t('effieToMarkdown'),
+      callback: () => { void this.effie.convertActive(); }
+    }), label: 'effieToMarkdown' });
+    this.localizedCommands.push({ command: this.addCommand({
+      id: 'markdown-to-effie', name: this.t('markdownToEffie'),
+      callback: () => { void this.effie.convertActive(); }
+    }), label: 'markdownToEffie' });
     this.registerMarkdownPostProcessor((element, ctx) => {
       if (this.settings.renderComments) renderComments(element, ctx);
     });

@@ -17,12 +17,13 @@ export interface Settings {
   typewriter: boolean;
   visibleSyntax: boolean;
   colorTheme: ColorTheme;
+  attachmentDir: string;
 }
 export const DEFAULT_SETTINGS: Settings = {
   language: 'auto', highlights: true, annotations: true, codeBlocks: true,
   convertPaste: false, renderComments: true, slashMenu: true,
   shortcutPreset: true, disabledShortcuts: [], typewriter: false,
-  visibleSyntax: false, colorTheme: 'host'
+  visibleSyntax: false, colorTheme: 'host', attachmentDir: '_attachments/effie'
 };
 
 export function loadSettings(data: unknown): Settings {
@@ -33,6 +34,9 @@ export function loadSettings(data: unknown): Settings {
     if (typeof DEFAULT_SETTINGS[key] === 'boolean' && typeof raw[key] === 'boolean') (result as unknown as Record<string, unknown>)[key] = raw[key];
   }
   if (isColorTheme(raw.colorTheme)) result.colorTheme = raw.colorTheme;
+  if (typeof raw.attachmentDir === 'string' && raw.attachmentDir.trim()) {
+    result.attachmentDir = raw.attachmentDir.trim().replace(/^\/+|\/+$/g, '');
+  }
   if (raw.language === 'auto' || raw.language === 'zh' || raw.language === 'en') result.language = raw.language;
   if (Array.isArray(raw.disabledShortcuts)) result.disabledShortcuts = raw.disabledShortcuts.filter((id): id is string => typeof id === 'string' && ACTIONS.some(a => a.id === id));
   return result;
@@ -115,6 +119,15 @@ export class EffieSettingsTab extends PluginSettingTab {
             await plugin.saveSettings();
           }));
     }
+    new Setting(container).setName(t('effieDocuments')).setHeading();
+    new Setting(container).setName(t('attachmentDir')).setDesc(t('attachmentDirDesc'))
+      .addText(text => text.setPlaceholder('_attachments/effie')
+        .setValue(plugin.settings.attachmentDir).onChange(async value => {
+          plugin.settings.attachmentDir = value.trim().replace(/^\/+|\/+$/g, '') || '_attachments/effie';
+          await plugin.saveSettings();
+        }));
+    new Setting(container).setName(t('effieConvert')).setDesc(t('effieConvertDesc'))
+      .addButton(button => button.setButtonText(t('effieToMarkdown')).onClick(() => { void plugin.effie.convertActive(); }));
     new Setting(container).setName(t('help')).addButton(button => button.setButtonText(t('help')).onClick(() => plugin.showHelp()));
   }
 }

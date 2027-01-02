@@ -9,6 +9,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { benchmarkWriting, verifyWriting } from './writing-test.mjs';
 import { verifyBlocks } from './block-test.mjs';
 import { verifyRich, verifyMathAndTables } from './rich-test.mjs';
+import { verifyEffieDocuments } from './effie-test.mjs';
 
 const [executable, playwrightPath, tempParent] = process.argv.slice(2);
 if (!executable || !playwrightPath || !tempParent) throw new Error('Usage: node tools/host-test.mjs <Obsidian executable> <Playwright module> <existing temp parent>');
@@ -27,6 +28,11 @@ await writeFile(path.join(vault, '.obsidian', 'app.json'), JSON.stringify({ live
 await writeFile(path.join(vault, 'Test.md'), 'Test');
 await writeFile(path.join(vault, 'Other.md'), '# Other\n\nother note');
 await writeFile(path.join(vault, 'rich-pic.png'), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64'));
+await copyFile(path.join(process.cwd(), 'Effie资料', 'Effie 上手指南.effie'), path.join(vault, 'Effie 上手指南.effie'));
+const probeEffie = path.join(root, 'probe.effie');
+const tsxCli = path.join(process.cwd(), 'node_modules', 'tsx', 'dist', 'cli.mjs');
+execFileSync(process.execPath, [tsxCli, 'tools/effie-probe.ts', probeEffie], { stdio: 'ignore' });
+await copyFile(probeEffie, path.join(vault, 'Probe.effie'));
 await writeFile(path.join(profile, 'obsidian.json'), JSON.stringify({ vaults: { effietest: { path: vault, ts: Date.now(), open: true } } }));
 const child = spawn(executable, [`--user-data-dir=${profile}`, '--remote-debugging-port=0', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'], { stdio: 'ignore' });
 let browser;
@@ -219,6 +225,7 @@ try {
   await verifyBlocks({ page, reset, check, root });
   await verifyRich({ page, reset, check, root, vault });
   await verifyMathAndTables({ page, reset, check, root });
+  await verifyEffieDocuments({ page, check, root, vault });
   const typingPerformance = await benchmarkWriting({ page, reset });
   await reset('++live++\n\nend');
   check('Live Preview comment decoration', await page.locator('.cm-editor .effie-comment').textContent(), 'live');

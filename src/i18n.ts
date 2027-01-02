@@ -29,12 +29,25 @@ const zh = {
   statistics: '字数统计', typewriter: '打字机模式',
   statisticsTitle: '文稿统计', selected: '选中内容', document: '整篇文稿', chars: '字符（不含空白）',
   words: '词数／中日韩文字数', paragraphs: '非空行', close: '关闭',
-  helpText: '::标注:: → ==标注==\n行首 %% 和空格 → note 提示框\n行首两个反引号和空格 → 围栏代码块\n++评论++ → 保留源码并自渲染\n\n支持 / 标记面板和可选的 Effie 编辑快捷键。通用复制、撤销、查找等沿用 Obsidian。\n\n写作外观：可开启「保留 Markdown 符号的样式编辑」，让符号与样式同时可见；配色和打字机模式独立开关。分隔线和列表正常显示，任务框可点击并同步回 Markdown；图片、表格等仍显示源码。\n\n旧文稿：选中文字，运行「转换选中的 Effie 语法」。此操作可撤销。不会解包 .effie 文件或解码私有图片、表格。',
+  helpText: '::标注:: → ==标注==\n行首 %% 和空格 → note 提示框\n行首两个反引号和空格 → 围栏代码块\n++评论++ → 保留源码并自渲染\n\n支持 / 标记面板和可选的 Effie 编辑快捷键。通用复制、撤销、查找等沿用 Obsidian。\n\n写作外观：可开启「保留 Markdown 符号的样式编辑」，让符号与样式同时可见；配色和打字机模式独立开关。分隔线和列表正常显示，任务框可点击并同步回 Markdown；图片、表格等仍显示源码。\n\n旧文稿：选中文字，运行「转换选中的 Effie 语法」。此操作可撤销。\n\n.effie 文档：库内 .effie 可直接打开只读预览；命令面板或文件右键菜单可执行 .effie ↔ .md 互转，图片按内容哈希提取到附件目录，或打包回 .effie 的 media/，外部图片不下载。',
   noChanges: '选中内容没有可转换的 Effie 语法。', converted: '已转换选中内容，可撤销。',
   typewriterOn: '打字机模式：开启', typewriterOff: '打字机模式：关闭',
   placeholder: '文字', linkLabel: '链接文字', imageLabel: '图片说明', header: '标题',
   shortcutScope: 'Mac 上 Ctrl 对应 Cmd。预设只在编辑区生效；启用项会优先于同键位的宿主命令。',
-  unavailable: '当前没有可折叠的内容。'
+  unavailable: '当前没有可折叠的内容。',
+  effieDocuments: '.effie 文档',
+  attachmentDir: '图片附件目录',
+  attachmentDirDesc: '.effie 转 Markdown 时，内嵌图片按内容哈希提取到此目录，默认 _attachments/effie；Markdown 以相对路径引用。',
+  effieConvert: '文档互转',
+  effieConvertDesc: '命令面板或文件右键菜单可执行 .effie ↔ .md 互转；库内 .effie 可直接打开只读预览，图片即时显示但不写盘。',
+  effieToMarkdown: '.effie 转换为 Markdown',
+  markdownToEffie: 'Markdown 导出为 .effie',
+  effieViewHint: '只读预览。点击「转换为 Markdown」将正文与图片写入笔记库，原 .effie 文件保留。',
+  effieImportDone: '已转换 .effie 为 Markdown',
+  effieExportDone: '已导出 .effie',
+  effieConvertError: 'Effie 文档转换失败',
+  effieUnsupported: '仅支持 .effie 与 .md 文件',
+  noActiveFile: '请先打开一个 .effie 或 .md 文件'
 };
 export type MessageKey = keyof typeof zh;
 const en: Record<MessageKey, string> = {
@@ -66,12 +79,25 @@ const en: Record<MessageKey, string> = {
   statistics: 'Word count', typewriter: 'Typewriter mode',
   statisticsTitle: 'Document statistics', selected: 'Selection', document: 'Entire document', chars: 'Characters (excluding whitespace)',
   words: 'Words / CJK characters', paragraphs: 'Non-empty lines', close: 'Close',
-  helpText: '::highlight:: → ==highlight==\nLine-start %% and space → note callout\nLine-start two backticks and space → fenced code\n++comment++ → source preserved, custom styling\n\nUse the / menu and optional Effie editor shortcuts. Standard copy, undo and find remain provided by Obsidian.\n\nWriting appearance: enable styled editing with visible Markdown to keep tokens and effects together. Palette and typewriter mode are independent. Horizontal rules, lists and clickable task checkboxes are rendered; task changes update Markdown. Images and tables still show source.\n\nExisting text: select it and run “Convert selected Effie syntax”. The change is undoable. This plugin does not unpack .effie archives or decode private images and tables.',
+  helpText: '::highlight:: → ==highlight==\nLine-start %% and space → note callout\nLine-start two backticks and space → fenced code\n++comment++ → source preserved, custom styling\n\nUse the / menu and optional Effie editor shortcuts. Standard copy, undo and find remain provided by Obsidian.\n\nWriting appearance: enable styled editing with visible Markdown to keep tokens and effects together. Palette and typewriter mode are independent. Horizontal rules, lists and clickable task checkboxes are rendered; task changes update Markdown. Images and tables still show source.\n\nExisting text: select it and run “Convert selected Effie syntax”. The change is undoable.\n\n.effie documents: .effie files open in a read-only preview inside the vault. Use the command palette or file context menu to convert .effie ↔ .md; images are extracted by content hash into the attachment folder or packed back into media/, and remote images are never downloaded.',
   noChanges: 'No convertible Effie syntax in the selection.', converted: 'Selection converted. You can undo this change.',
   typewriterOn: 'Typewriter mode: on', typewriterOff: 'Typewriter mode: off',
   placeholder: 'text', linkLabel: 'link text', imageLabel: 'image description', header: 'Heading',
   shortcutScope: 'Ctrl maps to Cmd on macOS. Preset bindings apply only in the editor and take priority over host commands with the same keys.',
-  unavailable: 'Nothing to fold at the current position.'
+  unavailable: 'Nothing to fold at the current position.',
+  effieDocuments: '.effie documents',
+  attachmentDir: 'Image attachment folder',
+  attachmentDirDesc: 'When converting .effie to Markdown, embedded images are extracted here by content hash (default _attachments/effie) and referenced by relative paths.',
+  effieConvert: 'Document conversion',
+  effieConvertDesc: 'Use the command palette or file context menu to convert .effie ↔ .md. .effie files open in a read-only preview with inline images; no files are written until conversion.',
+  effieToMarkdown: 'Convert .effie to Markdown',
+  markdownToEffie: 'Export Markdown to .effie',
+  effieViewHint: 'Read-only preview. Use “Convert .effie to Markdown” to write the text and images into the vault; the original .effie file is kept.',
+  effieImportDone: 'Converted .effie to Markdown',
+  effieExportDone: 'Exported .effie',
+  effieConvertError: 'Effie document conversion failed',
+  effieUnsupported: 'Only .effie and .md files are supported',
+  noActiveFile: 'Open a .effie or .md file first'
 };
 export type Language = 'auto' | 'zh' | 'en';
 export function translator(language: Language): (key: MessageKey) => string {

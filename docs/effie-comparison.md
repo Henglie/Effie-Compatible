@@ -1,6 +1,6 @@
 # Effie 与 Effie Compatible 功能对照
 
-**结论先说**：Effie 是一款完整的写作软件（云同步、文稿管理、思维导图、AI 写作助手、私有归档与导出）；Effie Compatible 是给 Obsidian 用的**独立、纯本地编辑兼容插件**，只覆盖“在 Obsidian 里继续用 Effie 的输入语法和编辑快捷键”这一层，不读取 `.effie` 文件，也不是 Effie 的替代品。两者没有官方关联或背书。
+**结论先说**：Effie 是一款完整的写作软件（云同步、文稿管理、思维导图、AI 写作助手、私有归档与导出）；Effie Compatible 是给 Obsidian 用的**独立、纯本地编辑兼容插件**，覆盖“在 Obsidian 里继续用 Effie 的输入语法和编辑快捷键”，并支持库内 `.effie` 预览及 `.effie ↔ .md` 互转，但不是 Effie 的替代品。两者没有官方关联或背书。
 
 - Effie 侧依据：Effie Windows 版自带资料 5 篇（`Effie资料/`：《Effie 上手指南》《Effie 快捷键速查表》《调整文稿样式》《欢迎使用 Effie》《隐私与反馈》，2026-12-19 读取），以及本机对 `.effie` 导出文件结构的实际解包核对。
 - 插件侧依据：仓库 `0.0.3` 源码、隔离宿主测试（`tools/host-test.mjs`）和真实 Obsidian 1.13.7 截图（`tools/screenshots.mjs`）。
@@ -30,8 +30,8 @@
 | 一键排版 | `Ctrl+Alt+F` 或右键卡片“排版” | 不提供 | **不支持** |
 | 导出 | 图片、PDF、DOCX、Markdown、TXT、EffieSheet；长图分享 | 插件不提供导出；生成的内容是原生 Markdown，PDF 等可用 Obsidian 自带导出；不导出 EffieSheet | **不在此插件范围** |
 | 发布到 WordPress | 右键卡片“发布” | 不提供 | **不支持** |
-| EffieSheet 与 `.effie` 归档 | `Ctrl+Shift+S` 导出 EffieSheet；导入 TXT／EffieSheet；`.effie` 归档（本机实测为 NC/ZIP 包装 + 加密 SQLite `effie_sheet.db`） | 不读取、不解包、不导出 `.effie`／EffieSheet；只处理笔记库里已存在的 Markdown／纯文本 | **不支持** |
-| 私有富对象 `![img:…]`、`![lnk:…]`、`![tbl:…]` | Effie 归档内的编码图片引用、链接、表格树 | 不解码、不解析，保留原样；历史 `.effie` 文稿需用独立迁移工具转换，不在本插件内 | **不支持** |
+| EffieSheet 与 `.effie` 归档 | `Ctrl+Shift+S` 导出 EffieSheet；导入 TXT／EffieSheet；`.effie` 归档（本机实测为 NC/ZIP 包装 + 加密 SQLite `effie_sheet.db`） | 可打开库内 `.effie` 只读预览，并支持 `.effie ↔ .md` 互转；EffieSheet 仍不支持 | **部分支持** |
+| 私有富对象 `![img:…]`、`![lnk:…]`、`![tbl:…]` | Effie 归档内的编码图片引用、链接、表格树 | 转换时解码：图片提取到附件目录或打包回 `media/`，链接与表格转 Markdown／编码回 Effie 表格树；外部图片不下载 | **部分支持** |
 | 数据与同步 | 云同步、账号；资料《隐私与反馈》称上传数据加密保存 | 纯本地插件，只读写自身设置与用户主动编辑的文稿；无网络、无账号、无遥测；同步完全由用户选择的 Obsidian 同步方式决定 | **定位不同** |
 
 ## 差异说明与取舍
@@ -57,6 +57,6 @@
 ## 适合谁
 
 - 适合：从 Effie 转到 Obsidian、想继续用 `::标注::`、`++评论++`、`%% ` 注释、行首双反引号代码块和 Effie 编辑快捷键、同时重视原生 Markdown 可迁移性的用户。
-- 不适合：需要思维导图、AI 写作、EffieSheet、`.effie` 归档直接打开或一键排版的用户——这些请继续使用 Effie，或另找专门工具；本插件不宣称提供这些能力。
+- 不适合：需要思维导图、AI 写作、EffieSheet 或一键排版的用户——这些请继续使用 Effie，或另找专门工具；本插件只提供 `.effie` 只读预览与 Markdown 互转，不宣称完整复刻归档格式。
 
 延伸阅读：[Effie 快捷键与私有标记参考](effie-reference.md) · [介绍文章](../介绍文章.md) · [README](../README.md)

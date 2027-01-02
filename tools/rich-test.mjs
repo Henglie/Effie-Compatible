@@ -214,12 +214,38 @@ export async function verifyMathAndTables({ page, reset, check, root }) {
   await moveToEnd();
   check('moving the caret away restores the inline math widget', (await state()).inlineMath.length, 1);
 
-  // Clicking a table cell reveals the source at that cell.
+  // Clicking a table cell keeps the rendered table and edits that cell in place.
   await page.locator('.effie-table-widget tbody td', { hasText: '粗' }).first().click();
   await sleep(300);
   const tableClick = await state();
-  check('clicking a table cell reveals the table source', [tableClick.tables.length, tableClick.lines.includes('| 列 A | 列 B | 列 C |')], [0, true]);
-  check('clicking a table cell places the caret at that cell', tableClick.cursor, doc.indexOf('**粗**'));
+  const cellEditor = await page.evaluate(() => document.querySelector('.effie-table-cell-editor')?.textContent ?? null);
+  check('clicking a table cell keeps the table rendered', [tableClick.tables.length, tableClick.lines.includes('| 列 A | 列 B | 列 C |')], [1, false]);
+  check('clicking a table cell opens an in-place cell editor', cellEditor, '**粗**');
+  await page.locator('.effie-table-cell-editor').fill('**粗体**');
+  await page.locator('.effie-table-cell-editor').press('Enter');
+  await sleep(300);
+  const tableEdited = await state();
+  const editedDoc = doc.replace('| 1 | **粗** | `代码` |', '| 1 | **粗体** | `代码` |');
+  check('editing a cell writes back its Markdown keeping the table rendered',
+    [tableEdited.tables.length, await text(), tableEdited.tables[0].rows[0][1]],
+    [1, editedDoc, '粗体']);
+
+  // Escape cancels without revealing the source, and re-clicking the active cell keeps typing.
+  await page.locator('.effie-table-widget tbody td', { hasText: '粗体' }).first().click();
+  await page.locator('.effie-table-cell-editor').fill('临时改动');
+  await page.locator('.effie-table-cell-editor').press('Escape');
+  await sleep(250);
+  const escaped = await state();
+  check('Escape cancels cell editing while keeping the table rendered',
+    [escaped.tables.length, await text(), escaped.tables[0].rows[0][1]], [1, editedDoc, '粗体']);
+  await page.locator('.effie-table-widget tbody td', { hasText: '粗体' }).first().click();
+  await page.locator('.effie-table-cell-editor').fill('**未提交**');
+  await page.locator('.effie-table-cell-editor').first().click();
+  await sleep(120);
+  check('re-clicking the active cell keeps in-progress text',
+    await page.locator('.effie-table-cell-editor').textContent(), '**未提交**');
+  await page.locator('.effie-table-cell-editor').press('Escape');
+  await sleep(120);
   await moveToEnd();
   await page.waitForSelector('.effie-table-widget table', { timeout: 5000 });
 
@@ -227,7 +253,7 @@ export async function verifyMathAndTables({ page, reset, check, root }) {
   await page.locator('.effie-table-widget tbody td', { hasText: /^3$/ }).first().click({ button: 'right' });
   await sleep(300);
   const tableRight = await state();
-  check('right-clicking a table cell reveals and focuses its source', [tableRight.tables.length, tableRight.cursor, await page.evaluate(() => app.workspace.activeLeaf.view.editor.cm.hasFocus)], [0, doc.indexOf('| 3 |') + 2, true]);
+  check('right-clicking a table cell reveals and focuses its source', [tableRight.tables.length, tableRight.cursor, await page.evaluate(() => app.workspace.activeLeaf.view.editor.cm.hasFocus)], [0, (await text()).indexOf('| 3 |') + 2, true]);
   await moveToEnd();
   await page.waitForSelector('.effie-table-widget table', { timeout: 5000 });
 
@@ -252,6 +278,6 @@ export async function verifyMathAndTables({ page, reset, check, root }) {
   await sleep(300);
   const off = await state();
   check('turning visible mode off removes table and math widgets', [off.tables.length, off.inlineMath.length, off.blockMath.length], [0, 0, 0]);
-  check('documents are unchanged after toggling table and math rendering', await text(), doc);
+  check('documents are unchanged after toggling table and math rendering', await text(), editedDoc);
   await settings({ visibleSyntax: false, colorTheme: 'host', typewriter: false });
 }

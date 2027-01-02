@@ -2,6 +2,12 @@
 
 文件选择的权威来源是根目录 `release-files.json`，不递归打包工作区。
 
+## 0.0.8 发布（2027-01-02）
+
+`0.0.7` 加入表格单元格就地编辑（左键保持表格外观编辑，`Enter`／`Tab`／`Esc` 提交、切换与取消，右键或 `Alt+左键` 回源码改结构）、库内 `.effie` 只读预览及 `.effie ↔ .md` 双向转换（NC/ZIP + ZipCrypto + SQLite `sheet` 表纯本地实现；图片按内容哈希提取到附件目录或打包回 `media/`）。`0.0.8` 为社区目录自动审核反馈修正版：移除新增代码中的后行断言，改用节点克隆恢复单元格渲染，`window` 替代 `globalThis`。
+
+`0.0.7`（提交 `61b260d`）与 `0.0.8`（提交 `ebd39c2`）均已提交推送并发布 GitHub Release；两版 tag／Release 与 5 文件资产均保留。`0.0.8` 资产 SHA-256：`main.js` `c0cf5a6f95af92dc4e7a168dfee4e78e7a5cc8d11ae4b95d4c84d86754be7c84`、`manifest.json` `1db04a8ddd91a7d04970373231f5cbe2df83ba9a3a90eee05211fd10d8f6acf7`、`styles.css` `c9bc56ed973931764f92950d4d136035c065c422059a8f14ddcd9a764d1ccd4e`、`LICENSE`、`NOTICE` 与历史一致。社区目录 `0.0.8` 自动审核 **Completed**（0 Error，BUILD VERIFICATION Pass），Current release 已为 `0.0.8`；`0.0.7` 审核因 iOS 后行断言与 `innerHTML` 赋值报 2 个 Error，未上架。
+
 ## 0.0.6 发布（2026-12-30）
 
 `0.0.6` 在保留符号模式下补齐块级渲染：GFM 表格按宿主 Markdown 渲染为原生表格（表头、对齐、单元格内粗体／代码／链接），`$…$` 行内公式与 `$$…$$` 块级公式由宿主 MathJax 渲染；点击或右键表格单元格、公式回到对应源码位置，光标移入显示源码、移开恢复。代码、属性、注释、转义与 `$5` 这类货币写法保持原样；引用或列表内的表格仍显示源码。

@@ -8,6 +8,8 @@
 
 验证：`npm run check` **85 项单测 PASS**；真实 Obsidian 1.13.7 隔离宿主 **155 项 PASS、0 errors**（报告 `C://Users//Administrator//AppData//Local//Temp//effie-host-Ywmbwt//report.json`，`pluginVersion` 0.0.9）。产物 `build/effie-compatible/` 5 文件：`main.js` `497770f3e0ef476271f8a3d63011f5bebf60c2aa4e21dc8f36db2e8f185ea3e3`、`manifest.json` `e0d56359ceb76c892b373780d69a1f136e308187b9748b3de4d77026ebf1ccbd`、`styles.css` `5a954f27aeb982b2cea7031bbb6d03a36c938ad638615c0354de788c78730618`、`LICENSE`、`NOTICE`。
 
+`0.0.9`（提交 `ab28a9d`，tag／Release <https://github.com/Henglie/Effie-Compatible/releases/tag/0.0.9>）已公开，草稿回下载与 `gh release download` 公开回下载的 5 文件哈希均与产物一致。社区目录自动审核 **Completed（0 Error，BUILD VERIFICATION Pass）**，Current release 已为 `0.0.9`（Published Jan 2, 2027 UTC），公开页 <https://community.obsidian.md/plugins/effie-compatible> 返回 200 且含 `0.0.9`；证据 `C://Users//Administrator//AppData//Local//Temp//effie-community-0.0.9-review.txt`。
+
 ## 0.0.8 发布（2027-01-02）
 
 `0.0.7` 加入表格单元格就地编辑（左键保持表格外观编辑，`Enter`／`Tab`／`Esc` 提交、切换与取消，右键或 `Alt+左键` 回源码改结构）、库内 `.effie` 只读预览及 `.effie ↔ .md` 双向转换（NC/ZIP + ZipCrypto + SQLite `sheet` 表纯本地实现；图片按内容哈希提取到附件目录或打包回 `media/`）。`0.0.8` 为社区目录自动审核反馈修正版：移除新增代码中的后行断言，改用节点克隆恢复单元格渲染，`window` 替代 `globalThis`。
